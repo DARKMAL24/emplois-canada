@@ -34,7 +34,7 @@ input,select,button{
   font:inherit;color:var(--texte);background:var(--carte);
   border:1px solid var(--trait);border-radius:6px;padding:10px 12px
 }
-.filtres input,.filtres select{flex:1 1 190px;min-width:0}
+.filtres input,.filtres select{flex:1 1 170px;min-width:0}
 .actions-filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .btn-petit{
   width:auto;display:inline-flex;align-items:center;gap:6px;
@@ -88,6 +88,7 @@ footer a{font-weight:500}
     <input id="q" type="search" placeholder="Métier, employeur, ville" aria-label="Rechercher">
     <select id="province" aria-label="Province"><option value="">Toutes les provinces</option></select>
     <select id="domain" aria-label="Domaine"><option value="">Tous les domaines</option></select>
+    <select id="source" aria-label="Source"><option value="">Toutes les sources</option></select>
   </div>
 
   <div class="actions-filtres">
@@ -132,6 +133,19 @@ function sauverFavoris() {
   majCompteurFav();
 }
 
+function libelleDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr + "T00:00:00");
+  if (isNaN(d)) return dateStr;
+  const auj = new Date();
+  auj.setHours(0, 0, 0, 0);
+  const jours = Math.floor((auj - d) / 86400000);
+  if (jours === 0) return "Aujourd’hui";
+  if (jours === 1) return "Hier";
+  if (jours > 1) return `Il y a ${jours} j (${dateStr})`;
+  return dateStr;
+}
+
 function ajouter(parent, balise, texte, classe = "") {
   const e = document.createElement(balise);
   if (classe) e.className = classe;
@@ -143,8 +157,9 @@ function ajouter(parent, balise, texte, classe = "") {
 function syncURL() {
   const p = new URLSearchParams();
   if ($("q").value.trim()) p.set("q", $("q").value.trim());
-  if ($("province").value) p.set("province", $("province").value);
-  if ($("domain").value) p.set("domain", $("domain").value);
+  for (const cle of ["province", "domain", "source"]) {
+    if ($(cle).value) p.set(cle, $(cle).value);
+  }
   const qs = p.toString();
   history.replaceState(null, "", qs ? "?" + qs : location.pathname);
 }
@@ -152,15 +167,20 @@ function syncURL() {
 function lireURL() {
   const p = new URLSearchParams(location.search);
   if (p.get("q")) $("q").value = p.get("q");
-  return { province: p.get("province") || "", domain: p.get("domain") || "" };
+  return {
+    province: p.get("province") || "",
+    domain: p.get("domain") || "",
+    source: p.get("source") || ""
+  };
 }
 
 function afficher() {
   const q = $("q").value.trim().toLowerCase();
   const prov = $("province").value;
   const dom = $("domain").value;
+  const src = $("source").value;
 
-  const filtreActif = Boolean(q || prov || dom || seulementFavoris);
+  const filtreActif = Boolean(q || prov || dom || src || seulementFavoris);
   $("btn-reset").style.display = filtreActif ? "inline-flex" : "none";
   $("btn-favoris").classList.toggle("actif", seulementFavoris);
   syncURL();
@@ -169,6 +189,7 @@ function afficher() {
     (!seulementFavoris || favoris.has(cleOffre(o))) &&
     (!prov || o.province === prov) &&
     (!dom || o.domain === dom) &&
+    (!src || o.source === src) &&
     [o.title, o.employer, o.city].join(" ").toLowerCase().includes(q)
   );
 
@@ -188,7 +209,8 @@ function afficher() {
     if (o.salary) ajouter(badges, "span", o.salary, "badge salaire");
     if (o.domain) ajouter(badges, "span", o.domain, "badge");
     if (o.keyword) ajouter(badges, "span", "Mot-clé : " + o.keyword, "badge");
-    if (o.date) ajouter(badges, "span", o.date, "badge");
+    if (o.source) ajouter(badges, "span", o.source, "badge");
+    if (o.date) ajouter(badges, "span", libelleDate(o.date), "badge");
     if (!badges.children.length) badges.remove();
 
     const actions = ajouter(li, "div", "", "carte-actions");
@@ -210,12 +232,12 @@ function afficher() {
   $("plus").style.display = res.length > max ? "block" : "none";
 }
 
-for (const id of ["q", "province", "domain"]) {
+for (const id of ["q", "province", "domain", "source"]) {
   $(id).oninput = () => { max = 20; afficher(); };
 }
 $("btn-favoris").onclick = () => { seulementFavoris = !seulementFavoris; max = 20; afficher(); };
 $("btn-reset").onclick = () => {
-  $("q").value = ""; $("province").value = ""; $("domain").value = "";
+  $("q").value = ""; $("province").value = ""; $("domain").value = ""; $("source").value = "";
   seulementFavoris = false; max = 20; afficher();
 };
 $("plus").onclick = () => { max += 20; afficher(); };
@@ -227,7 +249,7 @@ fetch("jobs.json", { cache: "no-store" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
   .then(d => {
     offres = d.jobs || [];
-    for (const cle of ["province", "domain"]) {
+    for (const cle of ["province", "domain", "source"]) {
       for (const v of [...new Set(offres.map(o => o[cle]).filter(Boolean))].sort()) {
         $(cle).add(new Option(v, v));
       }
