@@ -1,1 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malkia emploi</title>
+<style>
+:root{
+  --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
+  --accent:#b3202e;--trait:#c9d5de;--badge:#e8eef3;--ok:#1b6b3a;
+  color-scheme:light dark
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
+    --accent:#ff8a93;--trait:#31485b;--badge:#22384c;--ok:#6ee7a0
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:24px 16px 40px}
+h1{font-size:2rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
+.sous-titre{margin:6px 0 4px;font-weight:600;color:var(--texte)}
+p{color:var(--doux);margin:8px 0}
+details.alerte{
+  background:var(--carte);border:1px solid var(--trait);border-radius:6px;
+  padding:10px 14px;margin:14px 0
+}
+details.alerte summary{cursor:pointer;font-weight:600;color:var(--texte)}
+details.alerte ul{margin:8px 0 0;padding-left:20px;list-style:disc;color:var(--doux)}
+details.alerte li{background:none;border:none;padding:3px 0}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+input,select,button{
+  font:inherit;color:var(--texte);background:var(--carte);
+  border:1px solid var(--trait);border-radius:6px;padding:10px 12px
+}
+.filtres input,.filtres select{flex:1 1 190px;min-width:0}
+.actions-filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.btn-petit{
+  width:auto;display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;font-size:.9rem;cursor:pointer
+}
+.btn-petit.actif{border-color:var(--accent);color:var(--accent);font-weight:600}
+ul#liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+ul#liste li{
+  background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:16px
+}
+h2{font-size:1.1rem;margin:0 0 4px}
+.meta{margin:0 0 8px;color:var(--doux);font-size:.95rem}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.badge{
+  background:var(--badge);color:var(--texte);border-radius:999px;
+  padding:3px 10px;font-size:.82rem
+}
+.badge.salaire{color:var(--ok);font-weight:600}
+.carte-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.btn-fav{
+  width:auto;padding:5px 10px;font-size:.85rem;cursor:pointer;
+  background:transparent;border:1px solid var(--trait)
+}
+.btn-fav.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
+#plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+footer{
+  margin-top:28px;padding-top:16px;border-top:1px solid var(--trait);
+  font-size:.9rem;color:var(--doux)
+}
+footer a{font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <h1>Malkia emploi</h1>
+  <p class="sous-titre">Non affilié au gouvernement du Canada.</p>
+  <p>Offres repérées par mots-clés liés au recrutement étranger. Vérifiez chaque offre auprès de l’employeur : rien ne garantit qu’il embauche à l’étranger.</p>
 
+  <details class="alerte">
+    <summary>Avant de postuler : 3 vérifications anti-arnaques</summary>
+    <ul>
+      <li>Ne payez <strong>jamais</strong> de frais pour une offre d’emploi, une entrevue ou une EIMT/LMIA.</li>
+      <li>Vérifiez que l’employeur possède un vrai site web et une adresse courriel professionnelle cohérente.</li>
+      <li>Recoupez l’offre avec les ressources officielles (Guichet-Emplois et IRCC).</li>
+    </ul>
+  </details>
+
+  <div class="filtres">
+    <input id="q" type="search" placeholder="Métier, employeur, ville" aria-label="Rechercher">
+    <select id="province" aria-label="Province"><option value="">Toutes les provinces</option></select>
+    <select id="domain" aria-label="Domaine"><option value="">Tous les domaines</option></select>
+  </div>
+
+  <div class="actions-filtres">
+    <button id="btn-favoris" class="btn-petit" type="button">★ Favoris (<span id="nb-fav">0</span>)</button>
+    <button id="btn-reset" class="btn-petit" type="button" style="display:none">Réinitialiser les filtres</button>
+  </div>
+
+  <p id="etat" role="status">Chargement des offres…</p>
+  <ul id="liste"></ul>
+  <button id="plus" type="button">Afficher plus d’offres</button>
+
+  <footer>
+    <p>
+      Données : <a href="https://www.adzuna.ca" target="_blank" rel="noopener">Jobs by Adzuna</a> ·
+      Sources officielles : <a href="https://www.guichetemplois.gc.ca" target="_blank" rel="noopener">Guichet-Emplois</a> ·
+      <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete.html" target="_blank" rel="noopener">IRCC (Canada.ca)</a>
+    </p>
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let offres = [], max = 20, seulementFavoris = false;
+const CLE_FAV = "malkia_favoris_v1";
+
+function lireFavoris() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLE_FAV) || "[]")); }
+  catch { return new Set(); }
+}
+const favoris = lireFavoris();
+
+function majCompteurFav() {
+  $("nb-fav").textContent = favoris.size;
+}
+
+function cleOffre(o) {
+  return o.url || [o.title, o.employer, o.city].join("|");
+}
+
+function sauverFavoris() {
+  try { localStorage.setItem(CLE_FAV, JSON.stringify([...favoris])); } catch {}
+  majCompteurFav();
+}
+
+function ajouter(parent, balise, texte, classe = "") {
+  const e = document.createElement(balise);
+  if (classe) e.className = classe;
+  e.textContent = texte;
+  parent.append(e);
+  return e;
+}
+
+function syncURL() {
+  const p = new URLSearchParams();
+  if ($("q").value.trim()) p.set("q", $("q").value.trim());
+  if ($("province").value) p.set("province", $("province").value);
+  if ($("domain").value) p.set("domain", $("domain").value);
+  const qs = p.toString();
+  history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+}
+
+function lireURL() {
+  const p = new URLSearchParams(location.search);
+  if (p.get("q")) $("q").value = p.get("q");
+  return { province: p.get("province") || "", domain: p.get("domain") || "" };
+}
+
+function afficher() {
+  const q = $("q").value.trim().toLowerCase();
+  const prov = $("province").value;
+  const dom = $("domain").value;
+
+  const filtreActif = Boolean(q || prov || dom || seulementFavoris);
+  $("btn-reset").style.display = filtreActif ? "inline-flex" : "none";
+  $("btn-favoris").classList.toggle("actif", seulementFavoris);
+  syncURL();
+
+  const res = offres.filter(o =>
+    (!seulementFavoris || favoris.has(cleOffre(o))) &&
+    (!prov || o.province === prov) &&
+    (!dom || o.domain === dom) &&
+    [o.title, o.employer, o.city].join(" ").toLowerCase().includes(q)
+  );
+
+  $("etat").textContent = res.length
+    ? (seulementFavoris ? "Favoris affichés : " : "Offres trouvées : ") + res.length
+    : (seulementFavoris
+        ? "Aucun favori pour l’instant. Cliquez sur « Sauvegarder » sur une offre."
+        : "Aucune offre. Essayez un autre mot-clé ou une autre province.");
+
+  $("liste").replaceChildren();
+  for (const o of res.slice(0, max)) {
+    const li = ajouter($("liste"), "li", "");
+    ajouter(li, "h2", o.title);
+    ajouter(li, "p", [o.employer, o.city, o.province].filter(Boolean).join(", "), "meta");
+
+    const badges = ajouter(li, "div", "", "badges");
+    if (o.salary) ajouter(badges, "span", o.salary, "badge salaire");
+    if (o.domain) ajouter(badges, "span", o.domain, "badge");
+    if (o.keyword) ajouter(badges, "span", "Mot-clé : " + o.keyword, "badge");
+    if (o.date) ajouter(badges, "span", o.date, "badge");
+    if (!badges.children.length) badges.remove();
+
+    const actions = ajouter(li, "div", "", "carte-actions");
+    if (/^https?:\/\//.test(o.url)) {
+      const a = ajouter(actions, "a", "Voir l’offre →");
+      a.href = o.url; a.target = "_blank"; a.rel = "noopener";
+    }
+    const id = cleOffre(o);
+    const estSauve = favoris.has(id);
+    const btn = ajouter(actions, "button", estSauve ? "★ Sauvegardée" : "☆ Sauvegarder", "btn-fav" + (estSauve ? " sauve" : ""));
+    btn.type = "button";
+    btn.onclick = () => {
+      if (favoris.has(id)) favoris.delete(id);
+      else favoris.add(id);
+      sauverFavoris();
+      afficher();
+    };
+  }
+  $("plus").style.display = res.length > max ? "block" : "none";
+}
+
+for (const id of ["q", "province", "domain"]) {
+  $(id).oninput = () => { max = 20; afficher(); };
+}
+$("btn-favoris").onclick = () => { seulementFavoris = !seulementFavoris; max = 20; afficher(); };
+$("btn-reset").onclick = () => {
+  $("q").value = ""; $("province").value = ""; $("domain").value = "";
+  seulementFavoris = false; max = 20; afficher();
+};
+$("plus").onclick = () => { max += 20; afficher(); };
+
+majCompteurFav();
+const initParams = lireURL();
+
+fetch("jobs.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(d => {
+    offres = d.jobs || [];
+    for (const cle of ["province", "domain"]) {
+      for (const v of [...new Set(offres.map(o => o[cle]).filter(Boolean))].sort()) {
+        $(cle).add(new Option(v, v));
+      }
+      if (initParams[cle]) $(cle).value = initParams[cle];
+    }
+    afficher();
+  })
+  .catch(() => $("etat").textContent = "Les offres n’ont pas pu être chargées. Actualisez la page.");
+</script>
+</body>
+</html>
