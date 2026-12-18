@@ -35,6 +35,14 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9 ]", "", s).strip()
 
+def fmt_num(n):
+    return f"{int(n):,}".replace(",", " ")
+
+def fmt_date(iso_str):
+    if not iso_str:
+        return ""
+    return iso_str[:10]  # Garde AAAA-MM-JJ
+
 def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "emplois-etrangers-bot/1.0", **(headers or {})})
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -52,9 +60,12 @@ def guess_domain(text):
             return d
     return "Autre"
 
-def mentions_foreign(text):
+def matched_keyword(text):
     t = (text or "").lower()
-    return any(k in t for k in KEYWORDS)
+    for k in KEYWORDS:
+        if k in t:
+            return k
+    return ""
 
 def load_eimt():
     if not EIMT_CSV_URL:
@@ -70,12 +81,15 @@ def from_jobbank(eimt):
         text = " ".join([r.get(c["title"], ""), r.get(c["desc"], "")])
         emp = r.get(c["employer"], "")
         is_eimt = norm(emp) in eimt
-        if not (is_eimt or mentions_foreign(text)):
+        kw = matched_keyword(text)
+        if not (is_eimt or kw):
             continue
         out.append({"id": f"jb-{i}", "title": r.get(c["title"], ""), "employer": emp,
                     "domain": guess_domain(text), "province": r.get(c["province"], ""),
                     "city": r.get(c["city"], ""), "salary": r.get(c["salary"], ""),
-                    "url": r.get(c["url"], ""), "eimt_employer": is_eimt, "source": "Guichet-Emplois"})
+                    "url": r.get(c["url"], ""), "eimt_employer": is_eimt,
+                    "keyword": kw or ("Employeur EIMT" if is_eimt else ""),
+                    "date": "", "source": "Guichet-Emplois"})
     return out
 
 def from_adzuna(eimt):
@@ -91,12 +105,19 @@ def from_adzuna(eimt):
             loc = (r.get("location") or {}).get("area", [])
             sal = ""
             if r.get("salary_min"):
-                sal = f"{int(r['salary_min'])}–{int(r.get('salary_max') or r['salary_min'])} $/an"
+                smin = fmt_num(r["salary_min"])
+                smax = fmt_num(r.get("salary_max") or r["salary_min"])
+                sal = f"{smin}–{smax} $/an" if smin != smax else f"{smin} $/an"
+            text = r.get("title", "") + " " + r.get("description", "")
+            kw = matched_keyword(text) or q
             out.append({"id": f"az-{r.get('id')}", "title": r.get("title", ""), "employer": emp,
-                        "domain": guess_domain(r.get("title", "") + " " + r.get("description", "")),
+                        "domain": guess_domain(text),
                         "province": loc[1] if len(loc) > 1 else "", "city": loc[-1] if loc else "",
                         "salary": sal, "url": r.get("redirect_url", ""),
-                        "eimt_employer": norm(emp) in eimt, "source": "Adzuna"})
+                        "eimt_employer": norm(emp) in eimt,
+                        "keyword": kw,
+                        "date": fmt_date(r.get("created", "")),
+                        "source": "Adzuna"})
     return out
 
 def main():
@@ -107,6 +128,8 @@ def main():
         key = (norm(j["title"]), norm(j["employer"]), norm(j["city"]))
         if key not in seen:
             seen.add(key); unique.append(j)
+    # Tri : les offres les plus récentes en premier
+    unique.sort(key=lambda j: j.get("date") or "", reverse=True)
     with open("jobs.json", "w", encoding="utf-8") as f:
         json.dump({"updated": datetime.now(timezone.utc).isoformat(), "jobs": unique},
                   f, ensure_ascii=False, indent=1)
