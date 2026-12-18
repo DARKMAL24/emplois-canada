@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — Malkia emploi</title>
+<style>
+:root{
+  --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
+  --accent:#b3202e;--trait:#c9d5de;color-scheme:light dark
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
+    --accent:#ff8a93;--trait:#31485b
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:24px 16px 40px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.retour{display:inline-block;margin-bottom:16px;font-size:.95rem}
+h1{font-size:1.9rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
+p{color:var(--doux);margin:8px 0 16px}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:20px}
+.btn-formulaire{
+  display:inline-block;margin-bottom:14px;padding:10px 16px;
+  background:var(--accent);color:#fff;border-radius:6px;font-weight:600
+}
+.btn-formulaire:hover{opacity:.92;text-decoration:none}
+.cadre-form{
+  width:100%;height:760px;border:1px solid var(--trait);border-radius:6px;
+  background:var(--fond)
+}
+.confidentialite{
+  margin-top:16px;padding:12px 14px;background:var(--fond);
+  border-left:4px solid var(--accent);border-radius:4px;font-size:.86rem;color:var(--doux)
+}
+.confidentialite strong{color:var(--texte)}
+</style>
+</head>
+<body>
+<main>
+  <a class="retour" href="index.html">← Retour aux offres</a>
+  <h1>Nous contacter</h1>
+  <p>Besoin d’aide pour la <strong>rédaction ou l’adaptation de CV canadien</strong>, une <strong>lettre de présentation</strong> ou un accompagnement/signalement ? Remplissez le formulaire ci-dessous.</p>
+
+  <div class="carte">
+    <a class="btn-formulaire" href="https://docs.google.com/forms/d/e/1FAIpQLSdQZit_esAsjf1A6jDzlagI1G9xUGOUe9U1ybE_y_ss0yHuGg/viewform?usp=header" target="_blank" rel="noopener">
+      Ouvrir le formulaire dans un nouvel onglet →
+    </a>
+
+    <iframe
+      class="cadre-form"
+      src="https://docs.google.com/forms/d/e/1FAIpQLSdQZit_esAsjf1A6jDzlagI1G9xUGOUe9U1ybE_y_ss0yHuGg/viewform?embedded=true"
+      title="Formulaire de contact Malkia emploi"
+      loading="lazy">
+      Chargement du formulaire…
+    </iframe>
+
+    <div class="confidentialite">
+      <strong>Confidentialité et protection des renseignements personnels (Loi 25)</strong><br>
+      Les informations transmises via ce formulaire (nom, moyen de contact, objet et détails) servent uniquement au traitement de votre demande. Elles ne sont ni vendues ni partagées à des tiers commerciaux et sont supprimées une fois le suivi terminé. <strong>Ne transmettez jamais</strong> de pièce d’identité, de mot de passe ni de coordonnées bancaires. Pour demander la suppression de vos renseignements, utilisez le formulaire en précisant « Suppression de données ».<br>
+      <em>Service indépendant, non affilié au gouvernement du Canada.</em>
+    </div>
+  </div>
+</main>
+</body>
+</html>
