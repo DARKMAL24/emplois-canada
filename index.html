@@ -70,18 +70,30 @@ a:hover{text-decoration:underline}
 .btn-action.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
 .btn-action:hover{border-color:var(--accent)}
 #plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+
+/* ===== Pied de page ===== */
 footer{
-  margin-top:28px;padding-top:16px;border-top:1px solid var(--trait);
-  font-size:.9rem;color:var(--doux)
+  margin-top:36px;padding:28px 20px 22px;
+  background:#14213d;border-top:4px solid #c8323a;border-radius:14px;
+  text-align:center;font-size:.9rem;color:#aab6c8
 }
-.reseaux{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+footer p{color:#aab6c8;margin:0}
+.suivez-top{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+footer .suivez-titre{margin:4px 0 18px;font-size:1.4rem;font-weight:600;color:#fff}
+.reseaux{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 22px}
 .reseaux a{
-  display:inline-flex;align-items:center;padding:6px 12px;
-  border:1px solid var(--trait);border-radius:6px;background:var(--carte);
-  color:var(--texte);font-weight:600;font-size:.88rem;text-decoration:none
+  width:100%;max-width:320px;padding:14px 16px;border-radius:12px;
+  background:#c8323a;color:#fff;font-weight:600;font-size:.95rem;
+  text-align:center;text-decoration:none
 }
-.reseaux a:hover{border-color:var(--accent);color:var(--accent)}
-footer a{font-weight:500}
+.reseaux a.blanc{background:#fff;color:#14213d}
+.reseaux a:hover{opacity:.9;text-decoration:none}
+footer .sources{font-size:.82rem;line-height:1.7}
+footer .sources a{color:#fff;font-weight:500;text-decoration:underline}
+footer .note{
+  width:100%;max-width:320px;margin:16px auto 0;padding-top:14px;
+  border-top:1px solid #2c3b5c;font-size:.8rem;line-height:1.5
+}
 </style>
 </head>
 <body>
@@ -123,17 +135,22 @@ footer a{font-weight:500}
   <button id="plus" type="button">Afficher plus d’offres</button>
 
   <footer>
-    <p><strong>Suivre Malkia emploi &amp; nous contacter :</strong></p>
+    <p class="suivez-top">Restons connectés</p>
+    <h2 class="suivez-titre">Suivez Malkia emploi</h2>
     <div class="reseaux">
-      <a href="https://www.tiktok.com/@queendarkk" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://www.tiktok.com/@queendarkk" target="_blank" rel="noopener">TikTok · @queendarkk</a>
       <a href="contact.html">Formulaire CV &amp; lettre</a>
-      <!-- À réactiver demain : Facebook et WhatsApp -->
+      <a class="blanc" href="mailto:darkfamille@outlook.com">darkfamille@outlook.com</a>
+      <!-- À réactiver demain : Facebook et WhatsApp
+      <a href="LIEN_FACEBOOK" target="_blank" rel="noopener">Facebook · D'arc malekezi</a>
+      -->
     </div>
-    <p>
-      Données : <a href="https://www.adzuna.ca" target="_blank" rel="noopener">Jobs by Adzuna</a> ·
+    <p class="sources">
+      Données : <a href="https://www.adzuna.ca" target="_blank" rel="noopener">Jobs by Adzuna</a><br>
       Sources officielles : <a href="https://www.guichetemplois.gc.ca" target="_blank" rel="noopener">Guichet-Emplois</a> ·
       <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete.html" target="_blank" rel="noopener">IRCC (Canada.ca)</a>
     </p>
+    <p class="note">Service indépendant, non affilié au gouvernement du Canada.</p>
   </footer>
 </main>
 
