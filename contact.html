@@ -7,12 +7,13 @@
 <style>
 :root{
   --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
-  --accent:#b3202e;--trait:#c9d5de;color-scheme:light dark
+  --accent:#b3202e;--trait:#c9d5de;--ok:#1b6b3a;--ok-fond:#e8f5ee;
+  color-scheme:light dark
 }
 @media (prefers-color-scheme:dark){
   :root{
     --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
-    --accent:#ff8a93;--trait:#31485b
+    --accent:#ff8a93;--trait:#31485b;--ok:#6ee7a0;--ok-fond:#143326
   }
 }
 *{box-sizing:border-box}
@@ -23,18 +24,31 @@ a:hover{text-decoration:underline}
 .retour{display:inline-block;margin-bottom:16px;font-size:.95rem}
 h1{font-size:1.9rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
 p{color:var(--doux);margin:8px 0 16px}
-.carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:20px}
-.btn-formulaire{
-  display:inline-block;margin-bottom:14px;padding:10px 16px;
-  background:var(--accent);color:#fff;border-radius:6px;font-weight:600
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:22px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:.94rem;color:var(--texte)}
+input,select,textarea{
+  width:100%;font:inherit;font-weight:400;color:var(--texte);
+  background:var(--fond);border:1px solid var(--trait);border-radius:6px;
+  padding:11px 12px
 }
-.btn-formulaire:hover{opacity:.92;text-decoration:none}
-.cadre-form{
-  width:100%;height:760px;border:1px solid var(--trait);border-radius:6px;
-  background:var(--fond)
+input:focus,select:focus,textarea:focus{
+  outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)
 }
+textarea{resize:vertical;min-height:120px}
+.btn-envoyer{
+  width:100%;padding:12px 18px;background:var(--accent);color:#fff;
+  border:0;border-radius:6px;font:inherit;font-weight:600;cursor:pointer
+}
+.btn-envoyer:hover{opacity:.92}
+.btn-envoyer:disabled{opacity:.6;cursor:not-allowed}
+.statut{
+  display:none;padding:12px 14px;border-radius:6px;font-size:.92rem;font-weight:500
+}
+.statut.ok{display:block;background:var(--ok-fond);color:var(--ok);border:1px solid var(--ok)}
+.statut.erreur{display:block;background:var(--fond);color:var(--accent);border:1px solid var(--accent)}
 .confidentialite{
-  margin-top:16px;padding:12px 14px;background:var(--fond);
+  margin-top:18px;padding:12px 14px;background:var(--fond);
   border-left:4px solid var(--accent);border-radius:4px;font-size:.86rem;color:var(--doux)
 }
 .confidentialite strong{color:var(--texte)}
@@ -44,27 +58,82 @@ p{color:var(--doux);margin:8px 0 16px}
 <main>
   <a class="retour" href="index.html">← Retour aux offres</a>
   <h1>Nous contacter</h1>
-  <p>Besoin d’aide pour la <strong>rédaction ou l’adaptation de CV canadien</strong>, une <strong>lettre de présentation</strong> ou un accompagnement/signalement ? Remplissez le formulaire ci-dessous.</p>
+  <p>Besoin d’aide pour la <strong>rédaction ou l’adaptation de CV canadien</strong>, une <strong>lettre de présentation</strong> ou un signalement d’offre ? Remplissez ce formulaire.</p>
 
   <div class="carte">
-    <a class="btn-formulaire" href="https://docs.google.com/forms/d/e/1FAIpQLSdQZit_esAsjf1A6jDzlagI1G9xUGOUe9U1ybE_y_ss0yHuGg/viewform?usp=header" target="_blank" rel="noopener">
-      Ouvrir le formulaire dans un nouvel onglet →
-    </a>
+    <form id="form-contact" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="TA_CLE_WEB3FORMS">
+      <input type="hidden" name="subject" value="Nouvelle demande — Malkia emploi">
+      <input type="hidden" name="from_name" value="Malkia emploi">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
-    <iframe
-      class="cadre-form"
-      src="https://docs.google.com/forms/d/e/1FAIpQLSdQZit_esAsjf1A6jDzlagI1G9xUGOUe9U1ybE_y_ss0yHuGg/viewform?embedded=true"
-      title="Formulaire de contact Malkia emploi"
-      loading="lazy">
-      Chargement du formulaire…
-    </iframe>
+      <label for="nom">Nom complet
+        <input id="nom" name="name" type="text" required placeholder="Votre nom">
+      </label>
+
+      <label for="contact">Courriel pour vous répondre
+        <input id="contact" name="email" type="email" required placeholder="ex. nom@courriel.com">
+      </label>
+
+      <label for="objet">Objet de la demande
+        <select id="objet" name="objet">
+          <option value="Rédaction / adaptation de CV canadien">Rédaction / adaptation de CV canadien</option>
+          <option value="Lettre de présentation">Lettre de présentation</option>
+          <option value="Signalement d’une offre suspecte ou expirée">Signalement d’une offre suspecte ou expirée</option>
+          <option value="Autre demande">Autre demande</option>
+        </select>
+      </label>
+
+      <label for="message">Votre message
+        <textarea id="message" name="message" required placeholder="Décrivez brièvement votre situation ou le lien de l’offre…"></textarea>
+      </label>
+
+      <button id="btn-envoyer" class="btn-envoyer" type="submit">Envoyer la demande</button>
+      <div id="statut" class="statut" role="status" aria-live="polite"></div>
+    </form>
 
     <div class="confidentialite">
       <strong>Confidentialité et protection des renseignements personnels (Loi 25)</strong><br>
-      Les informations transmises via ce formulaire (nom, moyen de contact, objet et détails) servent uniquement au traitement de votre demande. Elles ne sont ni vendues ni partagées à des tiers commerciaux et sont supprimées une fois le suivi terminé. <strong>Ne transmettez jamais</strong> de pièce d’identité, de mot de passe ni de coordonnées bancaires. Pour demander la suppression de vos renseignements, écrivez à <a href="mailto:darkfamille@outlook.com">darkfamille@outlook.com</a>.<br>
+      Les informations transmises via ce formulaire (nom, courriel, objet et message) servent uniquement au traitement de votre demande. Elles ne sont ni vendues ni partagées à des tiers commerciaux et sont supprimées une fois le suivi terminé. <strong>Ne transmettez jamais</strong> de pièce d’identité, de mot de passe ni de coordonnées bancaires. Pour demander la suppression de vos renseignements, écrivez à <a href="mailto:darkfamille@outlook.com">darkfamille@outlook.com</a>.<br>
       <em>Service indépendant, non affilié au gouvernement du Canada.</em>
     </div>
   </div>
 </main>
+
+<script>
+const form = document.getElementById("form-contact");
+const btn = document.getElementById("btn-envoyer");
+const statut = document.getElementById("statut");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  btn.textContent = "Envoi en cours…";
+  statut.className = "statut";
+  statut.textContent = "";
+
+  try {
+    const res = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" }
+    });
+    const data = await res.json();
+    if (data.success) {
+      statut.className = "statut ok";
+      statut.textContent = "Merci ! Votre demande a bien été envoyée. Nous vous répondrons dès que possible.";
+      form.reset();
+    } else {
+      throw new Error(data.message || "Erreur");
+    }
+  } catch {
+    statut.className = "statut erreur";
+    statut.innerHTML = "L’envoi a échoué. Réessayez ou écrivez directement à <a href=\"mailto:darkfamille@outlook.com\">darkfamille@outlook.com</a>.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Envoyer la demande";
+  }
+});
+</script>
 </body>
 </html>
