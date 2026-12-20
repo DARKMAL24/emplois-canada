@@ -29,6 +29,15 @@ h1{font-size:2rem;margin:0;border-left:8px solid var(--accent);padding-left:12px
 .sous-titre{margin:6px 0 4px;font-weight:600;color:var(--texte)}
 .maj{font-size:.88rem;color:var(--doux);margin:4px 0 10px}
 p{color:var(--doux);margin:8px 0}
+
+/* Onglets */
+.onglets{display:flex;gap:8px;margin:18px 0 14px;border-bottom:2px solid var(--trait);padding-bottom:8px}
+.onglet{
+  font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;
+  background:var(--carte);color:var(--texte);border:1px solid var(--trait)
+}
+.onglet.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+
 details.alerte{
   background:var(--carte);border:1px solid var(--trait);border-radius:6px;
   padding:10px 14px;margin:14px 0
@@ -48,8 +57,8 @@ input,select,button{
   padding:6px 12px;font-size:.9rem;cursor:pointer
 }
 .btn-petit.actif{border-color:var(--accent);color:var(--accent);font-weight:600}
-ul#liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
-ul#liste li{
+ul#liste, ul#eimt-liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+ul#liste li, ul#eimt-liste li{
   background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:16px
 }
 h2{font-size:1.1rem;margin:0 0 4px}
@@ -69,7 +78,7 @@ a:hover{text-decoration:underline}
 }
 .btn-action.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
 .btn-action:hover{border-color:var(--accent)}
-#plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+#plus, #eimt-plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
 
 /* ===== Pied de page ===== */
 footer{
@@ -107,219 +116,6 @@ footer .note{
     <a class="nav-contact" href="contact.html">Contact (CV &amp; lettre)</a>
   </header>
 
-  <p>Offres repérées par mots-clés liés au recrutement étranger. Vérifiez chaque offre auprès de l’employeur : rien ne garantit qu’il embauche à l’étranger.</p>
-
-  <details class="alerte">
-    <summary>Avant de postuler : 3 vérifications anti-arnaques</summary>
-    <ul>
-      <li>Ne payez <strong>jamais</strong> de frais pour une offre d’emploi, une entrevue ou une EIMT/LMIA.</li>
-      <li>Vérifiez que l’employeur possède un vrai site web et une adresse courriel professionnelle cohérente.</li>
-      <li>Recoupez l’offre avec les ressources officielles (Guichet-Emplois et IRCC).</li>
-    </ul>
-  </details>
-
-  <div class="filtres">
-    <input id="q" type="search" placeholder="Métier, employeur, ville" aria-label="Rechercher">
-    <select id="province" aria-label="Province"><option value="">Toutes les provinces</option></select>
-    <select id="domain" aria-label="Domaine"><option value="">Tous les domaines</option></select>
-    <select id="source" aria-label="Source"><option value="">Toutes les sources</option></select>
-  </div>
-
-  <div class="actions-filtres">
-    <button id="btn-favoris" class="btn-petit" type="button">★ Favoris (<span id="nb-fav">0</span>)</button>
-    <button id="btn-reset" class="btn-petit" type="button" style="display:none">Réinitialiser les filtres</button>
-  </div>
-
-  <p id="etat" role="status">Chargement des offres…</p>
-  <ul id="liste"></ul>
-  <button id="plus" type="button">Afficher plus d’offres</button>
-
-  <footer>
-    <p class="suivez-top">Restons connectés</p>
-    <h2 class="suivez-titre">Suivez Malkia emploi</h2>
-    <div class="reseaux">
-      <a href="https://www.tiktok.com/@queendarkk" target="_blank" rel="noopener">TikTok · @queendarkk</a>
-      <a href="contact.html">Formulaire CV &amp; lettre</a>
-      <a class="blanc" href="mailto:darkfamille@outlook.com">darkfamille@outlook.com</a>
-      <!-- À réactiver demain : Facebook et WhatsApp
-      <a href="LIEN_FACEBOOK" target="_blank" rel="noopener">Facebook · D'arc malekezi</a>
-      -->
-    </div>
-    <p class="sources">
-      Données : <a href="https://www.adzuna.ca" target="_blank" rel="noopener">Jobs by Adzuna</a><br>
-      Sources officielles : <a href="https://www.guichetemplois.gc.ca" target="_blank" rel="noopener">Guichet-Emplois</a> ·
-      <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete.html" target="_blank" rel="noopener">IRCC (Canada.ca)</a>
-    </p>
-    <p class="note">Service indépendant, non affilié au gouvernement du Canada.</p>
-  </footer>
-</main>
-
-<script>
-const EMAIL_SIGNALEMENT = "darkfamille@outlook.com";
-const $ = id => document.getElementById(id);
-let offres = [], max = 20, seulementFavoris = false;
-const CLE_FAV = "malkia_favoris_v1";
-
-function lireFavoris() {
-  try { return new Set(JSON.parse(localStorage.getItem(CLE_FAV) || "[]")); }
-  catch { return new Set(); }
-}
-const favoris = lireFavoris();
-
-function majCompteurFav() { $("nb-fav").textContent = favoris.size; }
-function cleOffre(o) { return o.url || [o.title, o.employer, o.city].join("|"); }
-function sauverFavoris() {
-  try { localStorage.setItem(CLE_FAV, JSON.stringify([...favoris])); } catch {}
-  majCompteurFav();
-}
-
-function libelleDate(dateStr) {
-  if (!dateStr) return "";
-  const d = new Date(dateStr + "T00:00:00");
-  if (isNaN(d)) return dateStr;
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const jours = Math.floor((auj - d) / 86400000);
-  if (jours === 0) return "Aujourd’hui";
-  if (jours === 1) return "Hier";
-  if (jours > 1) return `Il y a ${jours} j (${dateStr})`;
-  return dateStr;
-}
-
-function ajouter(parent, balise, texte, classe = "") {
-  const e = document.createElement(balise);
-  if (classe) e.className = classe;
-  e.textContent = texte;
-  parent.append(e);
-  return e;
-}
-
-function syncURL() {
-  const p = new URLSearchParams();
-  if ($("q").value.trim()) p.set("q", $("q").value.trim());
-  for (const cle of ["province", "domain", "source"]) {
-    if ($(cle).value) p.set(cle, $(cle).value);
-  }
-  const qs = p.toString();
-  history.replaceState(null, "", qs ? "?" + qs : location.pathname);
-}
-
-function lireURL() {
-  const p = new URLSearchParams(location.search);
-  if (p.get("q")) $("q").value = p.get("q");
-  return {
-    province: p.get("province") || "",
-    domain: p.get("domain") || "",
-    source: p.get("source") || ""
-  };
-}
-
-function afficher() {
-  const q = $("q").value.trim().toLowerCase();
-  const prov = $("province").value;
-  const dom = $("domain").value;
-  const src = $("source").value;
-
-  const filtreActif = Boolean(q || prov || dom || src || seulementFavoris);
-  $("btn-reset").style.display = filtreActif ? "inline-flex" : "none";
-  $("btn-favoris").classList.toggle("actif", seulementFavoris);
-  syncURL();
-
-  const res = offres.filter(o =>
-    (!seulementFavoris || favoris.has(cleOffre(o))) &&
-    (!prov || o.province === prov) &&
-    (!dom || o.domain === dom) &&
-    (!src || o.source === src) &&
-    [o.title, o.employer, o.city].join(" ").toLowerCase().includes(q)
-  );
-
-  $("etat").textContent = res.length
-    ? (seulementFavoris ? "Favoris affichés : " : "Offres trouvées : ") + res.length
-    : (seulementFavoris
-        ? "Aucun favori pour l’instant. Cliquez sur « Sauvegarder » sur une offre."
-        : "Aucune offre. Essayez un autre mot-clé ou une autre province.");
-
-  $("liste").replaceChildren();
-  for (const o of res.slice(0, max)) {
-    const li = ajouter($("liste"), "li", "");
-    ajouter(li, "h2", o.title);
-    ajouter(li, "p", [o.employer, o.city, o.province].filter(Boolean).join(", "), "meta");
-
-    const badges = ajouter(li, "div", "", "badges");
-    if (o.salary) ajouter(badges, "span", o.salary, "badge salaire");
-    if (o.domain) ajouter(badges, "span", o.domain, "badge");
-    if (o.keyword) ajouter(badges, "span", "Mot-clé : " + o.keyword, "badge");
-    if (o.source) ajouter(badges, "span", o.source, "badge");
-    if (o.date) ajouter(badges, "span", libelleDate(o.date), "badge");
-    if (!badges.children.length) badges.remove();
-
-    const actions = ajouter(li, "div", "", "carte-actions");
-    if (/^https?:\/\//.test(o.url)) {
-      const a = ajouter(actions, "a", "Voir l’offre →");
-      a.href = o.url; a.target = "_blank"; a.rel = "noopener";
-    }
-    const id = cleOffre(o);
-    const estSauve = favoris.has(id);
-    const btnFav = ajouter(actions, "button", estSauve ? "★ Sauvegardée" : "☆ Sauvegarder", "btn-action" + (estSauve ? " sauve" : ""));
-    btnFav.type = "button";
-    btnFav.onclick = () => {
-      if (favoris.has(id)) favoris.delete(id);
-      else favoris.add(id);
-      sauverFavoris(); afficher();
-    };
-
-    const btnPartager = ajouter(actions, "button", "Partager", "btn-action");
-    btnPartager.type = "button";
-    btnPartager.onclick = async () => {
-      const url = o.url || location.href;
-      if (navigator.share) {
-        try { await navigator.share({ title: o.title, text: o.title + " — Malkia emploi", url }); } catch {}
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
-        btnPartager.textContent = "Lien copié !";
-        setTimeout(() => btnPartager.textContent = "Partager", 1500);
-      }
-    };
-
-    const sujet = encodeURIComponent("Signalement d'offre : " + o.title);
-    const corps = encodeURIComponent("Bonjour,\n\nJe souhaite signaler cette offre (expirée ou suspecte) :\n" + o.title + "\n" + (o.url || "") + "\n");
-    const aSignaler = ajouter(actions, "a", "Signaler", "btn-action");
-    aSignaler.href = `mailto:${EMAIL_SIGNALEMENT}?subject=${sujet}&body=${corps}`;
-  }
-  $("plus").style.display = res.length > max ? "block" : "none";
-}
-
-for (const id of ["q", "province", "domain", "source"]) {
-  $(id).oninput = () => { max = 20; afficher(); };
-}
-$("btn-favoris").onclick = () => { seulementFavoris = !seulementFavoris; max = 20; afficher(); };
-$("btn-reset").onclick = () => {
-  $("q").value = ""; $("province").value = ""; $("domain").value = ""; $("source").value = "";
-  seulementFavoris = false; max = 20; afficher();
-};
-$("plus").onclick = () => { max += 20; afficher(); };
-
-majCompteurFav();
-const initParams = lireURL();
-
-fetch("jobs.json", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-  .then(d => {
-    offres = d.jobs || [];
-    if (d.updated) {
-      const dt = new Date(d.updated);
-      if (!isNaN(dt)) {
-        $("maj").textContent = "Dernière mise à jour : " + dt.toLocaleDateString("fr-CA", { dateStyle: "long" });
-      }
-    }
-    for (const cle of ["province", "domain", "source"]) {
-      for (const v of [...new Set(offres.map(o => o[cle]).filter(Boolean))].sort()) {
-        $(cle).add(new Option(v, v));
-      }
-      if (initParams[cle]) $(cle).value = initParams[cle];
-    }
-    afficher();
-  })
-  .catch(() => $("etat").textContent = "Les offres n’ont pas pu être chargées. Actualisez la page.");
-</script>
-</body>
-</html>
+  <nav class="onglets" aria-label="Sections">
+    <button id="tab-offres" class="onglet actif" type="button">Offres d’emploi</button>
+    <button id="tab-eimt" class="onglet"
