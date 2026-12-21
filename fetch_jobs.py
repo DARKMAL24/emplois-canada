@@ -1,5 +1,5 @@
 """Collecte des offres d'emploi pour travailleurs étrangers -> jobs.json
-Sources : Guichet-Emplois (CSV à configurer), liste EIMT (open.canada.ca), Adzuna (API).
+Sources : Guichet-Emplois (CSV à configurer), liste EIMT (employeurs_eimt.json), Adzuna (API).
 Usage : python fetch_jobs.py
 """
 import csv, io, json, os, re, sys, unicodedata, urllib.parse, urllib.request
@@ -8,11 +8,9 @@ from datetime import datetime, timezone
 # ---------- CONFIG : à remplir ----------
 # URL directe du fichier CSV (clic droit > copier le lien sur la page du jeu de données, open.canada.ca)
 JOBBANK_CSV_URL = os.environ.get("JOBBANK_CSV_URL", "")
-EIMT_CSV_URL = os.environ.get("EIMT_CSV_URL", "")
 # Noms de colonnes de VOS fichiers (à ajuster après avoir ouvert les CSV)
 JOBBANK_COLS = {"title": "Title", "employer": "Employer", "city": "City",
                 "province": "Province", "salary": "Salary", "url": "URL", "desc": "Description"}
-EIMT_COLS = {"employer": "Employer"}
 ADZUNA_ID = os.environ.get("ADZUNA_APP_ID", "")
 ADZUNA_KEY = os.environ.get("ADZUNA_APP_KEY", "")
 ADZUNA_QUERIES = ["LMIA", "EIMT", "visa sponsorship", "travailleurs étrangers", "foreign workers"]
@@ -68,10 +66,12 @@ def matched_keyword(text):
     return ""
 
 def load_eimt():
-    if not EIMT_CSV_URL:
-        print("EIMT_CSV_URL vide : liste EIMT ignorée", file=sys.stderr); return set()
-    col = EIMT_COLS["employer"]
-    return {norm(r.get(col, "")) for r in read_csv(EIMT_CSV_URL) if r.get(col)}
+    try:
+        with open("employeurs_eimt.json", encoding="utf-8") as f:
+            return {norm(e["employeur"]) for e in json.load(f) if e.get("employeur")}
+    except FileNotFoundError:
+        print("employeurs_eimt.json absent : badge EIMT ignoré", file=sys.stderr)
+        return set()
 
 def from_jobbank(eimt):
     if not JOBBANK_CSV_URL:
