@@ -10,16 +10,16 @@ JOBBANK_RESOURCE_ID = "a30d69fc-0b42-4ec1-8513-944ca3ee38a3"
 JOBBANK_CSV_URL = os.environ.get("JOBBANK_CSV_URL", "")
 
 JOBBANK_COL_ALIASES = {
-    "id": ["i_d_w_i_c", "id"],
-    "title": ["appellation_affichee", "appellation_d_emploi", "title", "titre"],
+    "id": ["i_d_w_i_c_lieu_emploi", "i_d_w_i_c", "id"],
+    "title": ["appellation_affichee_sur_source", "appellation_d_emploi", "title", "titre"],
     "employer": ["employeur", "employer", "agence_de_placement"],
-    "city": ["lieu_de_travail", "ville", "city"],
+    "city": ["ville", "lieu_de_travail", "city"],
     "province": ["provinces_territoires", "province", "province_territory"],
     "salary_min": ["salaire_minimum", "salary_min"],
     "salary_max": ["salaire_maximum", "salary_max"],
     "salary_raw": ["rmunration", "remuneration", "salaire_par", "salary"],
-    "date": ["date_initiale_de_laffichage_de_loffre_demploi", "date"],
-    "cnp": ["nom_code_cnp_2021", "code_cnp_2021", "code_cnp_2016"],
+    "date": ["date_initiale_affichage_de_l_offre_d_emploi", "date_initiale_de_laffichage_de_loffre_demploi", "date"],
+    "cnp": ["code_cnp_21_nom", "code_cnp_2021_nom", "code_cnp_2016_nom", "nom_code_cnp_2021"],
     "url": ["url", "lien", "link"],
 }
 
@@ -70,13 +70,26 @@ def fetch_fresh_jobbank_url(resource_id):
         return data["result"]["url"]
     return ""
 
+def _decode_csv_bytes(raw):
+    if raw.startswith(b"\xff\xfe"):
+        return raw.decode("utf-16-le", errors="replace"), "utf-16-le"
+    if raw.startswith(b"\xfe\xff"):
+        return raw.decode("utf-16-be", errors="replace"), "utf-16-be"
+    sample = raw[:400]
+    if sample.count(b"\x00") > 20:
+        even_nulls = sum(1 for i in range(0, len(sample), 2) if sample[i] == 0)
+        odd_nulls = sum(1 for i in range(1, len(sample), 2) if sample[i] == 0)
+        enc = "utf-16-be" if even_nulls > odd_nulls else "utf-16-le"
+        return raw.decode(enc, errors="replace"), enc
+    return raw.decode("utf-8-sig", errors="replace"), "utf-8-sig"
+
 def _detect_delimiter(first_line):
     candidates = ["\t", ";", "|", ","]
     return max(candidates, key=lambda d: first_line.count(d))
 
 def read_csv(url):
     raw = get(url)
-    text = raw.decode("utf-8-sig", errors="replace")
+    text, enc = _decode_csv_bytes(raw)
     first_line = text.splitlines()[0] if text.splitlines() else ""
     delimiter = _detect_delimiter(first_line)
     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
@@ -85,11 +98,7 @@ def read_csv(url):
         cleaned = {_clean_key(k): (v or "").strip() for k, v in row.items() if k}
         rows.append(cleaned)
     headers = [_clean_key(h) for h in (reader.fieldnames or [])]
-    print(f"Guichet-Emplois : séparateur={repr(delimiter)} | nb_cols={len(headers)}", file=sys.stderr)
-    print("COLS_DEBUT", file=sys.stderr)
-    for idx, h in enumerate(headers[:25]):
-        print(f"  {idx}: {h}", file=sys.stderr)
-    print("COLS_FIN", file=sys.stderr)
+    print(f"Guichet-Emplois : enc={enc} | séparateur={repr(delimiter)} | nb_cols={len(headers)}", file=sys.stderr)
     return rows, headers
 
 def _pick_col(headers, field):
@@ -161,7 +170,7 @@ def from_jobbank(eimt):
     for i, r in enumerate(rows):
         title = (r.get(cols["title"], "") if cols["title"] else "") or (r.get(cols["cnp"], "") if cols["cnp"] else "")
         emp = r.get(cols["employer"], "") if cols["employer"] else ""
-        extra = " ".join(v for k, v in r.items() if k.startswith(("conditions_d_emploi", "avantages_financiers", "nom_code_cnp")))
+        extra = " ".join(v for k, v in r.items() if k.startswith(("conditions_d_emploi", "avantages_financiers", "code_cnp")))
         text = f"{title} {extra}".strip()
         is_eimt = bool(emp) and (norm(emp) in eimt)
         kw = matched_keyword(text)
