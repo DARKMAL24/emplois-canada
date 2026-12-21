@@ -1,16 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malkia emploi</title>
+<style>
+:root{
+  --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
+  --accent:#b3202e;--trait:#c9d5de;--badge:#e8eef3;--ok:#1b6b3a;
+  color-scheme:light dark
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
+    --accent:#ff8a93;--trait:#31485b;--badge:#22384c;--ok:#6ee7a0
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:24px 16px 40px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:2rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
+.nav-contact{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
+  background:var(--accent);color:#fff;border-radius:6px;font-size:.92rem;font-weight:600;text-decoration:none
+}
+.nav-contact:hover{opacity:.9;text-decoration:none}
+.sous-titre{margin:6px 0 4px;font-weight:600;color:var(--texte)}
+.maj{font-size:.88rem;color:var(--doux);margin:4px 0 10px}
+p{color:var(--doux);margin:8px 0}
+
+/* Onglets */
+.onglets{display:flex;gap:8px;margin:18px 0 14px;border-bottom:2px solid var(--trait);padding-bottom:8px}
+.onglet{
+  font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;
+  background:var(--carte);color:var(--texte);border:1px solid var(--trait)
+}
+.onglet.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+details.alerte{
+  background:var(--carte);border:1px solid var(--trait);border-radius:6px;
+  padding:10px 14px;margin:14px 0
+}
+details.alerte summary{cursor:pointer;font-weight:600;color:var(--texte)}
+details.alerte ul{margin:8px 0 0;padding-left:20px;list-style:disc;color:var(--doux)}
+details.alerte li{background:none;border:none;padding:3px 0}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+input,select,button{
+  font:inherit;color:var(--texte);background:var(--carte);
+  border:1px solid var(--trait);border-radius:6px;padding:10px 12px
+}
+.filtres input,.filtres select{flex:1 1 170px;min-width:0}
+.actions-filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.btn-petit{
+  width:auto;display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;font-size:.9rem;cursor:pointer
+}
+.btn-petit.actif{border-color:var(--accent);color:var(--accent);font-weight:600}
+ul#liste, ul#eimt-liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+ul#liste li, ul#eimt-liste li{
+  background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:16px
+}
+h2{font-size:1.1rem;margin:0 0 4px}
+.meta{margin:0 0 8px;color:var(--doux);font-size:.95rem}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.badge{
+  background:var(--badge);color:var(--texte);border-radius:999px;
+  padding:3px 10px;font-size:.82rem
+}
+.badge.salaire{color:var(--ok);font-weight:600}
+.carte-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+a{color:var(--accent);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.btn-action{
+  width:auto;padding:5px 10px;font-size:.85rem;cursor:pointer;
+  background:transparent;border:1px solid var(--trait);color:var(--texte);border-radius:6px;font-weight:500
+}
+.btn-action.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn-action:hover{border-color:var(--accent)}
+#plus, #eimt-plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+
+/* ===== Pied de page ===== */
+footer{
+  margin-top:36px;padding:28px 20px 22px;
+  background:#14213d;border-top:4px solid #c8323a;border-radius:14px;
+  text-align:center;font-size:.9rem;color:#aab6c8
+}
+footer p{color:#aab6c8;margin:0}
+.suivez-top{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+footer .suivez-titre{margin:4px 0 18px;font-size:1.4rem;font-weight:600;color:#fff}
+.reseaux{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 22px}
+.reseaux a{
+  width:100%;max-width:320px;padding:14px 16px;border-radius:12px;
+  background:#c8323a;color:#fff;font-weight:600;font-size:.95rem;
+  text-align:center;text-decoration:none
+}
+.reseaux a.blanc{background:#fff;color:#14213d}
+.reseaux a:hover{opacity:.9;text-decoration:none}
+footer .sources{font-size:.82rem;line-height:1.7}
+footer .sources a{color:#fff;font-weight:500;text-decoration:underline}
+footer .note{
+  width:100%;max-width:320px;margin:16px auto 0;padding-top:14px;
+  border-top:1px solid #2c3b5c;font-size:.8rem;line-height:1.5
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Malkia emploi</h1>
+      <p class="sous-titre">Non affilié au gouvernement du Canada.</p>
+      <p class="maj" id="maj"></p>
+    </div>
+    <a class="nav-contact" href="contact.html">Contact (CV &amp; lettre)</a>
+  </header>
+
+  <nav class="onglets" aria-label="Sections">
+    <button id="tab-offres" class="onglet actif" type="button">Offres d’emploi</button>
+    <button id="tab-eimt" class="onglet" type="button">Employeurs EIMT</button>
+  </nav>
+
+  <section id="section-offres">
+    <div class="filtres">
+      <input id="recherche" type="search" placeholder="Rechercher un poste, ville, mot-clé...">
+      <select id="province" aria-label="Province">
+        <option value="">Toutes les provinces</option>
+      </select>
+    </div>
+    <p id="compteur" class="maj"></p>
+    <ul id="liste"></ul>
+    <button id="plus" type="button">Afficher plus d’offres</button>
+  </section>
+
+  <section id="section-eimt" hidden>
+    <p id="eimt-compteur" class="maj"></p>
+    <ul id="eimt-liste"></ul>
+    <button id="eimt-plus" type="button">Afficher plus d’employeurs</button>
+  </section>
+
+  <footer>
+    <p class="suivez-top">Malkia emploi</p>
+    <p class="suivez-titre">Offres publiques au Canada</p>
+    <div class="reseaux">
+      <a class="blanc" href="contact.html">Demander un CV ou une lettre</a>
+    </div>
+    <p class="sources">Source : <a href="jobs.json" target="_blank" rel="noopener">jobs.json</a></p>
+    <p class="note">Site indépendant — non affilié au gouvernement du Canada.</p>
+  </footer>
+</main>
+
 <script>
 const MAJ_EL = document.getElementById("maj");
+const COMPTEUR_EL = document.getElementById("compteur");
 const LISTE_EL = document.getElementById("liste");
 const PLUS_BTN = document.getElementById("plus");
+const RECHERCHE_EL = document.getElementById("recherche");
+const PROVINCE_EL = document.getElementById("province");
+
+const TAB_OFFRES = document.getElementById("tab-offres");
+const TAB_EIMT = document.getElementById("tab-eimt");
+const SECTION_OFFRES = document.getElementById("section-offres");
+const SECTION_EIMT = document.getElementById("section-eimt");
+const EIMT_LISTE_EL = document.getElementById("eimt-liste");
+const EIMT_COMPTEUR_EL = document.getElementById("eimt-compteur");
+const EIMT_PLUS_BTN = document.getElementById("eimt-plus");
 
 let toutesLesOffres = [];
+let offresFiltrees = [];
 let affichees = 0;
 const PAR_PAGE = 20;
+
+let offresEimt = [];
+let afficheesEimt = 0;
+
+function escapeHtml(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function extraireOffres(data) {
   if (Array.isArray(data)) return data;
   if (data && Array.isArray(data.jobs)) return data.jobs;
   return [];
+}
+
+function remplirProvinces(offres) {
+  if (!PROVINCE_EL) return;
+  const provinces = [...new Set(offres.map(j => j.province).filter(Boolean))].sort();
+  PROVINCE_EL.innerHTML = '<option value="">Toutes les provinces</option>';
+  for (const prov of provinces) {
+    const opt = document.createElement("option");
+    opt.value = prov;
+    opt.textContent = prov;
+    PROVINCE_EL.appendChild(opt);
+  }
+}
+
+function appliquerFiltres() {
+  const q = (RECHERCHE_EL?.value || "").trim().toLowerCase();
+  const prov = PROVINCE_EL?.value || "";
+
+  offresFiltrees = toutesLesOffres.filter(job => {
+    const matchProv = !prov || job.province === prov;
+    if (!matchProv) return false;
+    if (!q) return true;
+    const texte = [
+      job.title, job.employer, job.city, job.province,
+      job.domain, job.keyword, job.source
+    ].filter(Boolean).join(" ").toLowerCase();
+    return texte.includes(q);
+  });
+
+  if (COMPTEUR_EL) {
+    COMPTEUR_EL.textContent = `${offresFiltrees.length} offre(s) trouvée(s)`;
+  }
+  rendreOffres(true);
 }
 
 function rendreOffres(reset = false) {
@@ -20,19 +228,23 @@ function rendreOffres(reset = false) {
     affichees = 0;
   }
 
-  const tranche = toutesLesOffres.slice(affichees, affichees + PAR_PAGE);
+  const tranche = offresFiltrees.slice(affichees, affichees + PAR_PAGE);
   for (const job of tranche) {
     const li = document.createElement("li");
-    const titre = job.title || "Poste sans titre";
-    const ville = [job.city, job.province].filter(Boolean).join(", ");
-    const lien = job.url ? `<a href="${job.url}" target="_blank" rel="noopener">Voir l’offre</a>` : "";
+    const titre = escapeHtml(job.title || "Poste sans titre");
+    const ville = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
+    const date = job.date ? " • " + escapeHtml(job.date) : "";
+    const lien = job.url
+      ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre</a>`
+      : "";
 
     li.innerHTML = `
       <h2>${titre}</h2>
-      <p class="meta">${ville || "Canada"}${job.date ? " • " + job.date : ""}</p>
+      <p class="meta">${ville || "Canada"}${date}</p>
       <div class="badges">
-        ${job.salary ? `<span class="badge salaire">${job.salary}</span>` : ""}
-        ${job.source ? `<span class="badge">${job.source}</span>` : ""}
+        ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
+        ${job.keyword ? `<span class="badge">${escapeHtml(job.keyword)}</span>` : ""}
+        ${job.source ? `<span class="badge">${escapeHtml(job.source)}</span>` : ""}
       </div>
       <div class="carte-actions">${lien}</div>
     `;
@@ -41,7 +253,53 @@ function rendreOffres(reset = false) {
 
   affichees += tranche.length;
   if (PLUS_BTN) {
-    PLUS_BTN.style.display = affichees < toutesLesOffres.length ? "block" : "none";
+    PLUS_BTN.style.display = affichees < offresFiltrees.length ? "block" : "none";
+  }
+}
+
+function rendreEimt(reset = false) {
+  if (!EIMT_LISTE_EL) return;
+  if (reset) {
+    EIMT_LISTE_EL.innerHTML = "";
+    afficheesEimt = 0;
+  }
+
+  const tranche = offresEimt.slice(afficheesEimt, afficheesEimt + PAR_PAGE);
+  for (const job of tranche) {
+    const li = document.createElement("li");
+    const titre = escapeHtml(job.title || "Poste EIMT");
+    const employeur = escapeHtml(job.employer && job.employer !== "NA" ? job.employer : "Employeur non précisé");
+    const ville = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
+    const lien = job.url
+      ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre</a>`
+      : "";
+
+    li.innerHTML = `
+      <h2>${titre}</h2>
+      <p class="meta">${employeur} — ${ville || "Canada"}</p>
+      <div class="badges">
+        <span class="badge">EIMT</span>
+        ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
+      </div>
+      <div class="carte-actions">${lien}</div>
+    `;
+    EIMT_LISTE_EL.appendChild(li);
+  }
+
+  afficheesEimt += tranche.length;
+  if (EIMT_PLUS_BTN) {
+    EIMT_PLUS_BTN.style.display = afficheesEimt < offresEimt.length ? "block" : "none";
+  }
+}
+
+function activerOnglet(onglet) {
+  const estEimt = onglet === "eimt";
+  TAB_OFFRES?.classList.toggle("actif", !estEimt);
+  TAB_EIMT?.classList.toggle("actif", estEimt);
+  if (SECTION_OFFRES) SECTION_OFFRES.hidden = estEimt;
+  if (SECTION_EIMT) SECTION_EIMT.hidden = !estEimt;
+  if (estEimt && offresEimt.length && !afficheesEimt) {
+    rendreEimt(true);
   }
 }
 
@@ -56,21 +314,38 @@ async function chargerOffres() {
     }
 
     toutesLesOffres = extraireOffres(data);
+    offresEimt = toutesLesOffres.filter(j => Boolean(j.eimt_employer));
+
+    if (EIMT_COMPTEUR_EL) {
+      EIMT_COMPTEUR_EL.textContent = `${offresEimt.length} offre(s) EIMT détectée(s)`;
+    }
+
     if (!toutesLesOffres.length) {
-      LISTE_EL.innerHTML = "<li>Aucune offre trouvée dans jobs.json.</li>";
+      if (LISTE_EL) LISTE_EL.innerHTML = "<li>Aucune offre trouvée dans jobs.json.</li>";
       return;
     }
-    rendreOffres(true);
+
+    remplirProvinces(toutesLesOffres);
+    appliquerFiltres();
   } catch (err) {
     if (LISTE_EL) {
-      LISTE_EL.innerHTML = `<li>Erreur de chargement : ${err.message}</li>`;
+      LISTE_EL.innerHTML = `<li>Erreur de chargement : ${escapeHtml(err.message)}</li>`;
     }
   }
 }
 
-if (PLUS_BTN) {
-  PLUS_BTN.addEventListener("click", () => rendreOffres(false));
-}
+TAB_OFFRES?.addEventListener("click", () => activerOnglet("offres"));
+TAB_EIMT?.addEventListener("click", () => activerOnglet("eimt"));
+PLUS_BTN?.addEventListener("click", () => rendreOffres(false));
+EIMT_PLUS_BTN?.addEventListener("click", () => rendreEimt(false));
+RECHERCHE_EL?.addEventListener("input", appliquerFiltres);
+PROVINCE_EL?.addEventListener("change", appliquerFiltres);
 
-document.addEventListener("DOMContentLoaded", chargerOffres);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", chargerOffres);
+} else {
+  chargerOffres();
+}
 </script>
+</body>
+</html>
