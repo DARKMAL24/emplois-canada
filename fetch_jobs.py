@@ -6,11 +6,17 @@ import csv, io, json, os, re, sys, unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 # ---------- CONFIG : à remplir ----------
-# URL directe du fichier CSV (clic droit > copier le lien sur la page du jeu de données, open.canada.ca)
 JOBBANK_CSV_URL = os.environ.get("JOBBANK_CSV_URL", "")
-# Noms de colonnes de VOS fichiers (à ajuster après avoir ouvert les CSV)
-JOBBANK_COLS = {"title": "Title", "employer": "Employer", "city": "City",
-                "province": "Province", "salary": "Salary", "url": "URL", "desc": "Description"}
+# Noms possibles selon les CSV Guichet-Emplois (FR/EN)
+JOBBANK_COL_ALIASES = {
+    "title": ["title", "titre", "job_title", "occupation", "poste"],
+    "employer": ["employer", "employeur", "business_name", "company", "organisation"],
+    "city": ["city", "ville", "municipality", "location"],
+    "province": ["province", "province_territory", "region", "etat_province"],
+    "salary": ["salary", "salaire", "wage", "pay"],
+    "url": ["url", "lien", "link", "job_url", "posting_url"],
+    "desc": ["description", "desc", "duties", "fonctions", "summary", "resume"],
+}
 ADZUNA_ID = os.environ.get("ADZUNA_APP_ID", "")
 ADZUNA_KEY = os.environ.get("ADZUNA_APP_KEY", "")
 ADZUNA_QUERIES = ["LMIA", "EIMT", "visa sponsorship", "travailleurs étrangers", "foreign workers"]
@@ -33,6 +39,10 @@ def norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9 ]", "", s).strip()
 
+def _clean_key(k):
+    s = unicodedata.normalize("NFKD", k or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
+
 def fmt_num(n):
     return f"{int(n):,}".replace(",", " ")
 
@@ -49,7 +59,21 @@ def get(url, headers=None):
 def read_csv(url):
     raw = get(url)
     text = raw.decode("utf-8-sig", errors="replace")
-    return list(csv.DictReader(io.StringIO(text)))
+    sample = text[:4096]
+    delimiter = ";" if sample.count(";") > sample.count(",") else ","
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
+    rows = []
+    for row in reader:
+        cleaned = {_clean_key(k): (v or "").strip() for k, v in row.items() if k}
+        rows.append(cleaned)
+    return rows, [_clean_key(h) for h in (reader.fieldnames or [])]
+
+def _pick_col(headers, field):
+    header_set = set(headers)
+    for alias in JOBBANK_COL_ALIASES[field]:
+        if alias in header_set:
+            return alias
+    return None
 
 def guess_domain(text):
     t = (text or "").lower()
@@ -75,26 +99,48 @@ def load_eimt():
 
 def from_jobbank(eimt):
     if not JOBBANK_CSV_URL:
-        print("JOBBANK_CSV_URL vide : Guichet-Emplois ignoré", file=sys.stderr); return []
-    c, out = JOBBANK_COLS, []
-    for i, r in enumerate(read_csv(JOBBANK_CSV_URL)):
-        text = " ".join([r.get(c["title"], ""), r.get(c["desc"], "")])
-        emp = r.get(c["employer"], "")
-        is_eimt = norm(emp) in eimt
+        print("JOBBANK_CSV_URL vide : Guichet-Emplois ignoré", file=sys.stderr)
+        return []
+    try:
+        rows, headers = read_csv(JOBBANK_CSV_URL)
+    except Exception as exc:
+        print(f"Erreur lecture CSV Guichet-Emplois (ignoré) : {exc}", file=sys.stderr)
+        return []
+
+    cols = {field: _pick_col(headers, field) for field in JOBBANK_COL_ALIASES}
+    print(f"Guichet-Emplois : {len(rows)} lignes lues | mapping={cols} | headers={headers}", file=sys.stderr)
+
+    out = []
+    for i, r in enumerate(rows):
+        title = r.get(cols["title"], "") if cols["title"] else ""
+        desc = r.get(cols["desc"], "") if cols["desc"] else ""
+        emp = r.get(cols["employer"], "") if cols["employer"] else ""
+        text = f"{title} {desc}".strip()
+        is_eimt = bool(emp) and (norm(emp) in eimt)
         kw = matched_keyword(text)
         if not (is_eimt or kw):
             continue
-        out.append({"id": f"jb-{i}", "title": r.get(c["title"], ""), "employer": emp,
-                    "domain": guess_domain(text), "province": r.get(c["province"], ""),
-                    "city": r.get(c["city"], ""), "salary": r.get(c["salary"], ""),
-                    "url": r.get(c["url"], ""), "eimt_employer": is_eimt,
-                    "keyword": kw or ("Employeur EIMT" if is_eimt else ""),
-                    "date": "", "source": "Guichet-Emplois"})
+        out.append({
+            "id": f"jb-{i}",
+            "title": title,
+            "employer": emp,
+            "domain": guess_domain(text),
+            "province": r.get(cols["province"], "") if cols["province"] else "",
+            "city": r.get(cols["city"], "") if cols["city"] else "",
+            "salary": r.get(cols["salary"], "") if cols["salary"] else "",
+            "url": r.get(cols["url"], "") if cols["url"] else "",
+            "eimt_employer": is_eimt,
+            "keyword": kw or ("Employeur EIMT" if is_eimt else ""),
+            "date": "",
+            "source": "Guichet-Emplois",
+        })
+    print(f"Guichet-Emplois : {len(out)} offres retenues", file=sys.stderr)
     return out
 
 def from_adzuna(eimt):
     if not (ADZUNA_ID and ADZUNA_KEY):
-        print("Clés Adzuna absentes : Adzuna ignoré", file=sys.stderr); return []
+        print("Clés Adzuna absentes : Adzuna ignoré", file=sys.stderr)
+        return []
     out = []
     for q in ADZUNA_QUERIES:
         qs = urllib.parse.urlencode({"app_id": ADZUNA_ID, "app_key": ADZUNA_KEY,
@@ -106,7 +152,7 @@ def from_adzuna(eimt):
             sal = ""
             if r.get("salary_min"):
                 smin = fmt_num(r["salary_min"])
-                smax = fmt_num(r.get("salary_max") or r["salary_min"])
+                smax = fmt_num(r["salary_max"] or r["salary_min"])
                 sal = f"{smin}–{smax} $/an" if smin != smax else f"{smin} $/an"
             text = r.get("title", "") + " " + r.get("description", "")
             kw = matched_keyword(text) or q
