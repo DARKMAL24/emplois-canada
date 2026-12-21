@@ -6,29 +6,33 @@ import csv, io, json, os, re, sys, unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 # ---------- CONFIG ----------
-# ID de la ressource Guichet-Emplois (FR) sur Open Canada
 JOBBANK_RESOURCE_ID = "a30d69fc-0b42-4ec1-8513-944ca3ee38a3"
 JOBBANK_CSV_URL = os.environ.get("JOBBANK_CSV_URL", "")
 
-# Noms possibles selon les CSV Guichet-Emplois (FR/EN)
 JOBBANK_COL_ALIASES = {
-    "title": ["title", "titre", "job_title", "occupation", "poste"],
-    "employer": ["employer", "employeur", "business_name", "company", "organisation"],
-    "city": ["city", "ville", "municipality", "location"],
-    "province": ["province", "province_territory", "region", "etat_province"],
-    "salary": ["salary", "salaire", "wage", "pay"],
-    "url": ["url", "lien", "link", "job_url", "posting_url"],
-    "desc": ["description", "desc", "duties", "fonctions", "summary", "resume"],
+    "id": ["i_d_w_i_c", "id"],
+    "title": ["appellation_affichee", "appellation_d_emploi", "title", "titre"],
+    "employer": ["employeur", "employer", "agence_de_placement"],
+    "city": ["lieu_de_travail", "ville", "city"],
+    "province": ["provinces_territoires", "province", "province_territory"],
+    "salary_min": ["salaire_minimum", "salary_min"],
+    "salary_max": ["salaire_maximum", "salary_max"],
+    "salary_raw": ["rmunration", "salaire_par", "salary"],
+    "date": ["date_initiale_de_laffichage_de_loffre_demploi", "date"],
+    "cnp": ["nom_code_cnp_2021", "code_cnp_2021", "code_cnp_2016"],
+    "url": ["url", "lien", "link"],
 }
+
 ADZUNA_ID = os.environ.get("ADZUNA_APP_ID", "")
 ADZUNA_KEY = os.environ.get("ADZUNA_APP_KEY", "")
 ADZUNA_QUERIES = ["LMIA", "EIMT", "visa sponsorship", "travailleurs étrangers", "foreign workers"]
 # ----------------------------
 
 KEYWORDS = ["lmia", "eimt", "foreign worker", "travailleur étranger", "travailleurs étrangers",
-            "visa sponsorship", "work permit", "permis de travail", "relocation", "relocalisation"]
+            "visa sponsorship", "work permit", "permis de travail", "relocation", "relocalisation",
+            "immigration", "parrainage", "étranger"]
 DOMAINS = {
-    "Santé": ["nurse", "infirm", "préposé", "health", "santé", "pharmac"],
+    "Santé": ["nurse", "infirm", "préposé", "health", "santé", "pharmac", "médic"],
     "Construction et métiers": ["electric", "électric", "weld", "soud", "plomb", "carpent", "construction", "mécanic"],
     "Transport et logistique": ["driver", "camion", "chauffeur", "logistic", "warehouse", "entrepôt"],
     "Restauration et hôtellerie": ["cook", "cuisin", "restaurant", "hotel", "hôtel", "serveu"],
@@ -47,12 +51,12 @@ def _clean_key(k):
     return re.sub(r"[^a-z0-9]+", "_", s).strip("_")
 
 def fmt_num(n):
-    return f"{int(n):,}".replace(",", " ")
+    return f"{int(float(n)):,}".replace(",", " ")
 
 def fmt_date(iso_str):
     if not iso_str:
         return ""
-    return iso_str[:10]  # Garde AAAA-MM-JJ
+    return str(iso_str)[:10]
 
 def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "emplois-etrangers-bot/1.0", **(headers or {})})
@@ -60,7 +64,6 @@ def get(url, headers=None):
         return r.read()
 
 def fetch_fresh_jobbank_url(resource_id):
-    """Récupère une URL CSV fraîche via l'API CKAN d'Open Canada."""
     api_url = f"https://open.canada.ca/data/en/api/3/action/resource_show?id={resource_id}"
     data = json.loads(get(api_url).decode("utf-8"))
     if data.get("success") and data.get("result", {}).get("url"):
@@ -108,6 +111,20 @@ def load_eimt():
         print("employeurs_eimt.json absent : badge EIMT ignoré", file=sys.stderr)
         return set()
 
+def _format_jb_salary(r, cols):
+    smin = r.get(cols["salary_min"], "") if cols["salary_min"] else ""
+    smax = r.get(cols["salary_max"], "") if cols["salary_max"] else ""
+    unit = r.get(cols["salary_raw"], "") if cols["salary_raw"] else ""
+    try:
+        if smin:
+            a = fmt_num(smin)
+            b = fmt_num(smax) if smax else a
+            base = f"{a}–{b}" if a != b else a
+            return f"{base} {unit}".strip()
+    except ValueError:
+        pass
+    return unit
+
 def from_jobbank(eimt):
     csv_url = ""
     try:
@@ -128,30 +145,31 @@ def from_jobbank(eimt):
         return []
 
     cols = {field: _pick_col(headers, field) for field in JOBBANK_COL_ALIASES}
-    print(f"Guichet-Emplois : {len(rows)} lignes lues | mapping={cols} | headers={headers}", file=sys.stderr)
+    print(f"Guichet-Emplois : {len(rows)} lignes lues | mapping={cols}", file=sys.stderr)
 
     out = []
     for i, r in enumerate(rows):
-        title = r.get(cols["title"], "") if cols["title"] else ""
-        desc = r.get(cols["desc"], "") if cols["desc"] else ""
+        title = (r.get(cols["title"], "") if cols["title"] else "") or (r.get(cols["cnp"], "") if cols["cnp"] else "")
         emp = r.get(cols["employer"], "") if cols["employer"] else ""
-        text = f"{title} {desc}".strip()
+        extra = " ".join(v for k, v in r.items() if k.startswith(("conditions_d_emploi", "avantages_financiers", "nom_code_cnp")))
+        text = f"{title} {extra}".strip()
         is_eimt = bool(emp) and (norm(emp) in eimt)
         kw = matched_keyword(text)
         if not (is_eimt or kw):
             continue
+        row_id = r.get(cols["id"], "") if cols["id"] else str(i)
         out.append({
-            "id": f"jb-{i}",
+            "id": f"jb-{row_id}",
             "title": title,
-            "employer": emp,
+            "employer": emp or "Guichet-Emplois",
             "domain": guess_domain(text),
             "province": r.get(cols["province"], "") if cols["province"] else "",
             "city": r.get(cols["city"], "") if cols["city"] else "",
-            "salary": r.get(cols["salary"], "") if cols["salary"] else "",
-            "url": r.get(cols["url"], "") if cols["url"] else "",
+            "salary": _format_jb_salary(r, cols),
+            "url": r.get(cols["url"], "") if cols["url"] else "https://www.guichetemplois.gc.ca",
             "eimt_employer": is_eimt,
             "keyword": kw or ("Employeur EIMT" if is_eimt else ""),
-            "date": "",
+            "date": fmt_date(r.get(cols["date"], "") if cols["date"] else ""),
             "source": "Guichet-Emplois",
         })
     print(f"Guichet-Emplois : {len(out)} offres retenues", file=sys.stderr)
@@ -194,7 +212,6 @@ def main():
         key = (norm(j["title"]), norm(j["employer"]), norm(j["city"]))
         if key not in seen:
             seen.add(key); unique.append(j)
-    # Tri : les offres les plus récentes en premier
     unique.sort(key=lambda j: j.get("date") or "", reverse=True)
     with open("jobs.json", "w", encoding="utf-8") as f:
         json.dump({"updated": datetime.now(timezone.utc).isoformat(), "jobs": unique},
