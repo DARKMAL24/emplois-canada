@@ -1,121 +1,76 @@
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malkia emploi</title>
-<style>
-:root{
-  --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
-  --accent:#b3202e;--trait:#c9d5de;--badge:#e8eef3;--ok:#1b6b3a;
-  color-scheme:light dark
+<script>
+const MAJ_EL = document.getElementById("maj");
+const LISTE_EL = document.getElementById("liste");
+const PLUS_BTN = document.getElementById("plus");
+
+let toutesLesOffres = [];
+let affichees = 0;
+const PAR_PAGE = 20;
+
+function extraireOffres(data) {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.jobs)) return data.jobs;
+  return [];
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
-    --accent:#ff8a93;--trait:#31485b;--badge:#22384c;--ok:#6ee7a0
+
+function rendreOffres(reset = false) {
+  if (!LISTE_EL) return;
+  if (reset) {
+    LISTE_EL.innerHTML = "";
+    affichees = 0;
+  }
+
+  const tranche = toutesLesOffres.slice(affichees, affichees + PAR_PAGE);
+  for (const job of tranche) {
+    const li = document.createElement("li");
+    const titre = job.title || "Poste sans titre";
+    const ville = [job.city, job.province].filter(Boolean).join(", ");
+    const lien = job.url ? `<a href="${job.url}" target="_blank" rel="noopener">Voir l’offre</a>` : "";
+
+    li.innerHTML = `
+      <h2>${titre}</h2>
+      <p class="meta">${ville || "Canada"}${job.date ? " • " + job.date : ""}</p>
+      <div class="badges">
+        ${job.salary ? `<span class="badge salaire">${job.salary}</span>` : ""}
+        ${job.source ? `<span class="badge">${job.source}</span>` : ""}
+      </div>
+      <div class="carte-actions">${lien}</div>
+    `;
+    LISTE_EL.appendChild(li);
+  }
+
+  affichees += tranche.length;
+  if (PLUS_BTN) {
+    PLUS_BTN.style.display = affichees < toutesLesOffres.length ? "block" : "none";
   }
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-main{max-width:780px;margin:auto;padding:24px 16px 40px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:2rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
-.nav-contact{
-  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
-  background:var(--accent);color:#fff;border-radius:6px;font-size:.92rem;font-weight:600;text-decoration:none
-}
-.nav-contact:hover{opacity:.9;text-decoration:none}
-.sous-titre{margin:6px 0 4px;font-weight:600;color:var(--texte)}
-.maj{font-size:.88rem;color:var(--doux);margin:4px 0 10px}
-p{color:var(--doux);margin:8px 0}
 
-/* Onglets */
-.onglets{display:flex;gap:8px;margin:18px 0 14px;border-bottom:2px solid var(--trait);padding-bottom:8px}
-.onglet{
-  font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;
-  background:var(--carte);color:var(--texte);border:1px solid var(--trait)
-}
-.onglet.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+async function chargerOffres() {
+  try {
+    const res = await fetch("./jobs.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
 
-details.alerte{
-  background:var(--carte);border:1px solid var(--trait);border-radius:6px;
-  padding:10px 14px;margin:14px 0
-}
-details.alerte summary{cursor:pointer;font-weight:600;color:var(--texte)}
-details.alerte ul{margin:8px 0 0;padding-left:20px;list-style:disc;color:var(--doux)}
-details.alerte li{background:none;border:none;padding:3px 0}
-.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
-input,select,button{
-  font:inherit;color:var(--texte);background:var(--carte);
-  border:1px solid var(--trait);border-radius:6px;padding:10px 12px
-}
-.filtres input,.filtres select{flex:1 1 170px;min-width:0}
-.actions-filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.btn-petit{
-  width:auto;display:inline-flex;align-items:center;gap:6px;
-  padding:6px 12px;font-size:.9rem;cursor:pointer
-}
-.btn-petit.actif{border-color:var(--accent);color:var(--accent);font-weight:600}
-ul#liste, ul#eimt-liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
-ul#liste li, ul#eimt-liste li{
-  background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:16px
-}
-h2{font-size:1.1rem;margin:0 0 4px}
-.meta{margin:0 0 8px;color:var(--doux);font-size:.95rem}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.badge{
-  background:var(--badge);color:var(--texte);border-radius:999px;
-  padding:3px 10px;font-size:.82rem
-}
-.badge.salaire{color:var(--ok);font-weight:600}
-.carte-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-a{color:var(--accent);font-weight:600;text-decoration:none}
-a:hover{text-decoration:underline}
-.btn-action{
-  width:auto;padding:5px 10px;font-size:.85rem;cursor:pointer;
-  background:transparent;border:1px solid var(--trait);color:var(--texte);border-radius:6px;font-weight:500
-}
-.btn-action.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
-.btn-action:hover{border-color:var(--accent)}
-#plus, #eimt-plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+    if (MAJ_EL && data && data.updated) {
+      MAJ_EL.textContent = `Mise à jour : ${data.updated}`;
+    }
 
-/* ===== Pied de page ===== */
-footer{
-  margin-top:36px;padding:28px 20px 22px;
-  background:#14213d;border-top:4px solid #c8323a;border-radius:14px;
-  text-align:center;font-size:.9rem;color:#aab6c8
+    toutesLesOffres = extraireOffres(data);
+    if (!toutesLesOffres.length) {
+      LISTE_EL.innerHTML = "<li>Aucune offre trouvée dans jobs.json.</li>";
+      return;
+    }
+    rendreOffres(true);
+  } catch (err) {
+    if (LISTE_EL) {
+      LISTE_EL.innerHTML = `<li>Erreur de chargement : ${err.message}</li>`;
+    }
+  }
 }
-footer p{color:#aab6c8;margin:0}
-.suivez-top{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
-footer .suivez-titre{margin:4px 0 18px;font-size:1.4rem;font-weight:600;color:#fff}
-.reseaux{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 22px}
-.reseaux a{
-  width:100%;max-width:320px;padding:14px 16px;border-radius:12px;
-  background:#c8323a;color:#fff;font-weight:600;font-size:.95rem;
-  text-align:center;text-decoration:none
-}
-.reseaux a.blanc{background:#fff;color:#14213d}
-.reseaux a:hover{opacity:.9;text-decoration:none}
-footer .sources{font-size:.82rem;line-height:1.7}
-footer .sources a{color:#fff;font-weight:500;text-decoration:underline}
-footer .note{
-  width:100%;max-width:320px;margin:16px auto 0;padding-top:14px;
-  border-top:1px solid #2c3b5c;font-size:.8rem;line-height:1.5
-}
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <div>
-      <h1>Malkia emploi</h1>
-      <p class="sous-titre">Non affilié au gouvernement du Canada.</p>
-      <p class="maj" id="maj"></p>
-    </div>
-    <a class="nav-contact" href="contact.html">Contact (CV &amp; lettre)</a>
-  </header>
 
-  <nav class="onglets" aria-label="Sections">
-    <button id="tab-offres" class="onglet actif" type="button">Offres d’emploi</button>
-    <button id="tab-eimt" class="onglet"
+if (PLUS_BTN) {
+  PLUS_BTN.addEventListener("click", () => rendreOffres(false));
+}
+
+document.addEventListener("DOMContentLoaded", chargerOffres);
+</script>
