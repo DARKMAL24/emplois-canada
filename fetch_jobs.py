@@ -86,6 +86,10 @@ def read_csv(url):
         rows.append(cleaned)
     headers = [_clean_key(h) for h in (reader.fieldnames or [])]
     print(f"Guichet-Emplois : séparateur={repr(delimiter)} | nb_cols={len(headers)}", file=sys.stderr)
+    print("COLS_DEBUT", file=sys.stderr)
+    for idx, h in enumerate(headers[:25]):
+        print(f"  {idx}: {h}", file=sys.stderr)
+    print("COLS_FIN", file=sys.stderr)
     return rows, headers
 
 def _pick_col(headers, field):
