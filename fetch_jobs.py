@@ -152,7 +152,7 @@ def from_adzuna(eimt):
             sal = ""
             if r.get("salary_min"):
                 smin = fmt_num(r["salary_min"])
-                smax = fmt_num(r["salary_max"] or r["salary_min"])
+                smax = fmt_num(r.get("salary_max") or r["salary_min"])
                 sal = f"{smin}–{smax} $/an" if smin != smax else f"{smin} $/an"
             text = r.get("title", "") + " " + r.get("description", "")
             kw = matched_keyword(text) or q
