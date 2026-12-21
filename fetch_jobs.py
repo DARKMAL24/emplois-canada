@@ -17,7 +17,7 @@ JOBBANK_COL_ALIASES = {
     "province": ["provinces_territoires", "province", "province_territory"],
     "salary_min": ["salaire_minimum", "salary_min"],
     "salary_max": ["salaire_maximum", "salary_max"],
-    "salary_raw": ["rmunration", "salaire_par", "salary"],
+    "salary_raw": ["rmunration", "remuneration", "salaire_par", "salary"],
     "date": ["date_initiale_de_laffichage_de_loffre_demploi", "date"],
     "cnp": ["nom_code_cnp_2021", "code_cnp_2021", "code_cnp_2016"],
     "url": ["url", "lien", "link"],
@@ -70,17 +70,23 @@ def fetch_fresh_jobbank_url(resource_id):
         return data["result"]["url"]
     return ""
 
+def _detect_delimiter(first_line):
+    candidates = ["\t", ";", "|", ","]
+    return max(candidates, key=lambda d: first_line.count(d))
+
 def read_csv(url):
     raw = get(url)
     text = raw.decode("utf-8-sig", errors="replace")
-    sample = text[:4096]
-    delimiter = ";" if sample.count(";") > sample.count(",") else ","
+    first_line = text.splitlines()[0] if text.splitlines() else ""
+    delimiter = _detect_delimiter(first_line)
     reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
     rows = []
     for row in reader:
         cleaned = {_clean_key(k): (v or "").strip() for k, v in row.items() if k}
         rows.append(cleaned)
-    return rows, [_clean_key(h) for h in (reader.fieldnames or [])]
+    headers = [_clean_key(h) for h in (reader.fieldnames or [])]
+    print(f"Guichet-Emplois : séparateur={repr(delimiter)} | nb_cols={len(headers)}", file=sys.stderr)
+    return rows, headers
 
 def _pick_col(headers, field):
     header_set = set(headers)
