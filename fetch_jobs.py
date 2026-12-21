@@ -1,12 +1,15 @@
 """Collecte des offres d'emploi pour travailleurs étrangers -> jobs.json
-Sources : Guichet-Emplois (CSV à configurer), liste EIMT (employeurs_eimt.json), Adzuna (API).
+Sources : Guichet-Emplois (API Open Canada automatique), liste EIMT (employeurs_eimt.json), Adzuna (API).
 Usage : python fetch_jobs.py
 """
 import csv, io, json, os, re, sys, unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
-# ---------- CONFIG : à remplir ----------
+# ---------- CONFIG ----------
+# ID de la ressource Guichet-Emplois (FR) sur Open Canada
+JOBBANK_RESOURCE_ID = "a30d69fc-0b42-4ec1-8513-944ca3ee38a3"
 JOBBANK_CSV_URL = os.environ.get("JOBBANK_CSV_URL", "")
+
 # Noms possibles selon les CSV Guichet-Emplois (FR/EN)
 JOBBANK_COL_ALIASES = {
     "title": ["title", "titre", "job_title", "occupation", "poste"],
@@ -20,7 +23,7 @@ JOBBANK_COL_ALIASES = {
 ADZUNA_ID = os.environ.get("ADZUNA_APP_ID", "")
 ADZUNA_KEY = os.environ.get("ADZUNA_APP_KEY", "")
 ADZUNA_QUERIES = ["LMIA", "EIMT", "visa sponsorship", "travailleurs étrangers", "foreign workers"]
-# ----------------------------------------
+# ----------------------------
 
 KEYWORDS = ["lmia", "eimt", "foreign worker", "travailleur étranger", "travailleurs étrangers",
             "visa sponsorship", "work permit", "permis de travail", "relocation", "relocalisation"]
@@ -55,6 +58,14 @@ def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "emplois-etrangers-bot/1.0", **(headers or {})})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
+
+def fetch_fresh_jobbank_url(resource_id):
+    """Récupère une URL CSV fraîche via l'API CKAN d'Open Canada."""
+    api_url = f"https://open.canada.ca/data/en/api/3/action/resource_show?id={resource_id}"
+    data = json.loads(get(api_url).decode("utf-8"))
+    if data.get("success") and data.get("result", {}).get("url"):
+        return data["result"]["url"]
+    return ""
 
 def read_csv(url):
     raw = get(url)
@@ -98,11 +109,20 @@ def load_eimt():
         return set()
 
 def from_jobbank(eimt):
-    if not JOBBANK_CSV_URL:
-        print("JOBBANK_CSV_URL vide : Guichet-Emplois ignoré", file=sys.stderr)
-        return []
+    csv_url = ""
     try:
-        rows, headers = read_csv(JOBBANK_CSV_URL)
+        csv_url = fetch_fresh_jobbank_url(JOBBANK_RESOURCE_ID)
+        print("Guichet-Emplois : URL fraîche récupérée via API Open Canada", file=sys.stderr)
+    except Exception as exc:
+        print(f"API Open Canada indisponible ({exc}), repli sur JOBBANK_CSV_URL", file=sys.stderr)
+        csv_url = JOBBANK_CSV_URL
+
+    if not csv_url:
+        print("Aucune URL Guichet-Emplois disponible : ignoré", file=sys.stderr)
+        return []
+
+    try:
+        rows, headers = read_csv(csv_url)
     except Exception as exc:
         print(f"Erreur lecture CSV Guichet-Emplois (ignoré) : {exc}", file=sys.stderr)
         return []
