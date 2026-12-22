@@ -3,167 +3,505 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malkia emploi</title>
+<title>Malkia emploi — Offres d’emploi au Canada</title>
 <style>
 :root{
-  --fond:#f3f6f8;--carte:#fff;--texte:#13293d;--doux:#4f6475;
-  --accent:#b3202e;--trait:#c9d5de;--badge:#e8eef3;--ok:#1b6b3a;
+  --fond:#f5f4f0;--carte:#ffffff;--texte:#132230;--doux:#526475;
+  --accent:#a61c2b;--accent-fonce:#841420;--accent-doux:rgba(166,28,43,.09);
+  --marine:#122338;--trait:#dfe4ea;--badge:#eef1f4;
+  --ok:#156a3a;--ok-fond:#e4f3ea;
+  --ambre:#9a5b13;--ambre-fond:#fdf3e4;
+  --ombre:0 10px 28px rgba(18,35,56,.07);
   color-scheme:light dark
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --fond:#0f1c28;--carte:#182a3a;--texte:#e8eff4;--doux:#a9bccb;
-    --accent:#ff8a93;--trait:#31485b;--badge:#22384c;--ok:#6ee7a0
+    --fond:#0d1520;--carte:#152333;--texte:#eef3f7;--doux:#9fb2c3;
+    --accent:#e05a68;--accent-fonce:#ec7582;--accent-doux:rgba(224,90,104,.15);
+    --marine:#09111b;--trait:#26384b;--badge:#1d2e40;
+    --ok:#6ee7a0;--ok-fond:rgba(110,231,160,.14);
+    --ambre:#f3b562;--ambre-fond:rgba(243,181,98,.15);
+    --ombre:0 12px 30px rgba(0,0,0,.38)
   }
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-main{max-width:780px;margin:auto;padding:24px 16px 40px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:2rem;margin:0;border-left:8px solid var(--accent);padding-left:12px}
-.nav-contact{
-  display:inline-flex;align-items:center;gap:6px;padding:8px 14px;
-  background:var(--accent);color:#fff;border-radius:6px;font-size:.92rem;font-weight:600;text-decoration:none
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--fond);color:var(--texte);
+  font:16px/1.55 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased
 }
-.nav-contact:hover{opacity:.9;text-decoration:none}
-.sous-titre{margin:6px 0 4px;font-weight:600;color:var(--texte)}
-.maj{font-size:.88rem;color:var(--doux);margin:4px 0 10px}
-p{color:var(--doux);margin:8px 0}
+
+/* Header & Navigation */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:var(--carte);
+  backdrop-filter:blur(12px);
+  background:color-mix(in srgb,var(--carte) 92%,transparent);
+  border-bottom:1px solid var(--trait)
+}
+.topbar-inner{
+  max-width:1080px;margin:auto;padding:10px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.marque{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--marine)}
+@media (prefers-color-scheme:dark){.marque{color:var(--texte)}}
+.marque-badge{
+  width:32px;height:32px;border-radius:9px;background:var(--marine);
+  color:#fff;font-weight:800;font-size:1rem;display:grid;place-items:center
+}
+.marque-nom{font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+
+.nav-liens{display:flex;align-items:center;gap:18px}
+.nav-liens a{
+  color:var(--doux);font-weight:600;font-size:.92rem;text-decoration:none;
+  padding:8px 4px;min-height:44px;display:inline-flex;align-items:center
+}
+.nav-liens a:hover{color:var(--marine)}
+@media (prefers-color-scheme:dark){.nav-liens a:hover{color:var(--texte)}}
+.nav-liens a.btn-contact{
+  background:var(--accent);color:#fff;padding:10px 18px;border-radius:10px;
+  min-height:44px
+}
+.nav-liens a.btn-contact:hover{background:var(--accent-fonce);text-decoration:none}
+
+.btn-menu{
+  display:none;min-width:44px;min-height:44px;border-radius:10px;
+  border:1px solid var(--trait);background:var(--carte);color:var(--texte);
+  font-size:1.3rem;cursor:pointer;place-items:center
+}
+@media (max-width:820px){
+  .btn-menu{display:grid}
+  .nav-liens{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    background:var(--carte);border-bottom:1px solid var(--trait);
+    padding:12px 20px 18px;flex-direction:column;align-items:stretch;gap:6px;
+    box-shadow:var(--ombre)
+  }
+  .nav-liens.ouvert{display:flex}
+  .nav-liens a{padding:12px 10px;border-radius:8px}
+  .nav-liens a.btn-contact{justify-content:center;margin-top:6px}
+}
+
+/* Hero */
+.hero{max-width:1080px;margin:24px auto 0;padding:0 20px}
+.hero-carte{
+  background:var(--carte);border:1px solid var(--trait);border-radius:20px;
+  padding:30px 26px;box-shadow:var(--ombre)
+}
+.badge-maj{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:var(--badge);color:var(--doux);font-size:.82rem;font-weight:600;
+  margin-bottom:12px
+}
+h1{
+  margin:0 0 18px;font-size:clamp(1.7rem,3.4vw,2.35rem);
+  line-height:1.15;letter-spacing:-.02em;max-width:24ch;color:var(--marine)
+}
+@media (prefers-color-scheme:dark){h1{color:var(--texte)}}
+.hero-recherche{
+  display:grid;grid-template-columns:1fr 220px auto;gap:10px;margin-bottom:16px
+}
+@media (max-width:740px){.hero-recherche{grid-template-columns:1fr}}
+input,select,button{
+  font:inherit;color:var(--texte);background:var(--fond);
+  border:1px solid var(--trait);border-radius:11px;padding:12px 14px;
+  min-height:46px;outline:none
+}
+input:focus,select:focus{border-color:var(--marine)}
+.btn-chercher{
+  background:var(--marine);color:#fff;border:none;font-weight:600;
+  padding:12px 22px;cursor:pointer
+}
+.btn-chercher:hover{opacity:.92}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn-primaire,.btn-secondaire{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:10px 18px;border-radius:10px;font-weight:600;
+  font-size:.94rem;text-decoration:none;cursor:pointer
+}
+.btn-primaire{background:var(--accent);color:#fff;border:none}
+.btn-primaire:hover{background:var(--accent-fonce);text-decoration:none}
+.btn-secondaire{background:var(--carte);color:var(--marine);border:1px solid var(--trait)}
+@media (prefers-color-scheme:dark){.btn-secondaire{color:var(--texte)}}
+.btn-secondaire:hover{border-color:var(--marine);text-decoration:none}
+
+/* Sections */
+main{max-width:1080px;margin:auto;padding:28px 20px 12px}
+section.bloc{margin-top:40px}
+.bloc-titre{margin:0 0 6px;font-size:1.35rem;letter-spacing:-.01em;color:var(--marine)}
+@media (prefers-color-scheme:dark){.bloc-titre{color:var(--texte)}}
+.bloc-sous{margin:0 0 16px;color:var(--doux);font-size:.95rem}
 
 /* Onglets */
-.onglets{display:flex;gap:8px;margin:18px 0 14px;border-bottom:2px solid var(--trait);padding-bottom:8px}
+.onglets{
+  display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;
+  background:var(--carte);border:1px solid var(--trait);border-radius:14px;
+  margin-bottom:10px
+}
 .onglet{
-  font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;
-  background:var(--carte);color:var(--texte);border:1px solid var(--trait)
+  font:inherit;font-weight:600;font-size:.94rem;padding:10px 16px;min-height:44px;
+  border-radius:10px;border:none;background:transparent;color:var(--doux);cursor:pointer
 }
-.onglet.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+.onglet.actif{background:var(--accent);color:#fff}
+.explication-onglet{margin:0 0 16px;color:var(--doux);font-size:.93rem}
+.compteur{margin:0 0 12px;font-size:.88rem;font-weight:600;color:var(--doux)}
 
-details.alerte{
-  background:var(--carte);border:1px solid var(--trait);border-radius:6px;
-  padding:10px 14px;margin:14px 0
+/* Cartes d’offres */
+ul.grille-offres{
+  list-style:none;padding:0;margin:0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px
 }
-details.alerte summary{cursor:pointer;font-weight:600;color:var(--texte)}
-details.alerte ul{margin:8px 0 0;padding-left:20px;list-style:disc;color:var(--doux)}
-details.alerte li{background:none;border:none;padding:3px 0}
-.filtres{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
-input,select,button{
-  font:inherit;color:var(--texte);background:var(--carte);
-  border:1px solid var(--trait);border-radius:6px;padding:10px 12px
+@media (max-width:740px){ul.grille-offres{grid-template-columns:1fr}}
+ul.grille-offres li{
+  background:var(--carte);border:1px solid var(--trait);border-radius:16px;
+  padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease
 }
-.filtres input,.filtres select{flex:1 1 170px;min-width:0}
-.actions-filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-.btn-petit{
-  width:auto;display:inline-flex;align-items:center;gap:6px;
-  padding:6px 12px;font-size:.9rem;cursor:pointer
+ul.grille-offres li:hover{
+  transform:translateY(-2px);border-color:var(--marine);box-shadow:var(--ombre)
 }
-.btn-petit.actif{border-color:var(--accent);color:var(--accent);font-weight:600}
-ul#liste, ul#eimt-liste{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
-ul#liste li, ul#eimt-liste li{
-  background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:16px
-}
-h2{font-size:1.1rem;margin:0 0 4px}
-.meta{margin:0 0 8px;color:var(--doux);font-size:.95rem}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.badge{
-  background:var(--badge);color:var(--texte);border-radius:999px;
-  padding:3px 10px;font-size:.82rem
-}
-.badge.salaire{color:var(--ok);font-weight:600}
-.carte-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-a{color:var(--accent);font-weight:600;text-decoration:none}
+ul.grille-offres h3{margin:0 0 4px;font-size:1.08rem;line-height:1.3}
+.meta{margin:0;color:var(--doux);font-size:.9rem}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.badge{background:var(--badge);color:var(--texte);border-radius:999px;padding:4px 10px;font-size:.8rem}
+.badge.salaire{background:var(--ok-fond);color:var(--ok);font-weight:600}
+.badge.eimt{background:var(--ambre-fond);color:var(--ambre);font-weight:600}
+.carte-actions{padding-top:10px;border-top:1px solid var(--trait)}
+a{color:var(--marine);font-weight:600;text-decoration:none}
+@media (prefers-color-scheme:dark){a{color:var(--texte)}}
 a:hover{text-decoration:underline}
-.btn-action{
-  width:auto;padding:5px 10px;font-size:.85rem;cursor:pointer;
-  background:transparent;border:1px solid var(--trait);color:var(--texte);border-radius:6px;font-weight:500
+.btn-plus{
+  display:none;width:100%;margin-top:16px;padding:13px 18px;
+  background:var(--carte);border:1px solid var(--trait);border-radius:12px;
+  font-weight:600;cursor:pointer
 }
-.btn-action.sauve{border-color:var(--accent);color:var(--accent);font-weight:600}
-.btn-action:hover{border-color:var(--accent)}
-#plus, #eimt-plus{display:none;width:100%;cursor:pointer;font-weight:600;margin-top:6px}
+.btn-plus:hover{border-color:var(--marine)}
 
-/* ===== Pied de page ===== */
+/* Comment ça marche */
+.etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:740px){.etapes{grid-template-columns:1fr}}
+.etape{
+  background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:18px
+}
+.etape-num{
+  display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;
+  background:var(--badge);color:var(--marine);font-weight:700;font-size:.88rem;
+  margin-bottom:8px
+}
+@media (prefers-color-scheme:dark){.etape-num{color:var(--texte)}}
+.etape h3{margin:0 0 4px;font-size:1.02rem}
+.etape p{margin:0;color:var(--doux);font-size:.9rem}
+
+/* Accompagnement */
+.grille-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:740px){.grille-services{grid-template-columns:1fr}}
+.carte-service{
+  background:var(--carte);border:1px solid var(--trait);border-radius:16px;
+  padding:22px;display:flex;flex-direction:column;gap:12px
+}
+.carte-service h3{margin:0;font-size:1.15rem}
+.carte-service ul{margin:0;padding-left:18px;color:var(--doux);font-size:.92rem}
+.service-meta{
+  display:flex;flex-wrap:wrap;gap:10px;font-size:.86rem;font-weight:600;
+  color:var(--texte);padding-top:8px;border-top:1px solid var(--trait)
+}
+
+/* Accordéons (Ressources & FAQ) */
+.accordeon-liste{display:grid;gap:10px}
+details.acc{
+  background:var(--carte);border:1px solid var(--trait);border-radius:14px;
+  overflow:hidden
+}
+details.acc summary{
+  list-style:none;cursor:pointer;padding:15px 18px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px
+}
+details.acc summary::-webkit-details-marker{display:none}
+.tag-officiel{
+  font-size:.76rem;font-weight:600;padding:3px 9px;border-radius:999px;
+  background:var(--ambre-fond);color:var(--ambre);white-space:nowrap
+}
+.acc-contenu{
+  padding:12px 18px 16px;color:var(--doux);font-size:.93rem;
+  border-top:1px solid var(--trait)
+}
+.acc-liens{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acc-liens a{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:7px 12px;border-radius:9px;background:var(--badge);
+  color:var(--marine);font-size:.86rem;text-decoration:none
+}
+@media (prefers-color-scheme:dark){.acc-liens a{color:var(--texte)}}
+.acc-liens a:hover{text-decoration:underline}
+
+/* Footer */
 footer{
-  margin-top:36px;padding:28px 20px 22px;
-  background:#14213d;border-top:4px solid #c8323a;border-radius:14px;
-  text-align:center;font-size:.9rem;color:#aab6c8
+  margin-top:48px;background:var(--marine);border-top:4px solid var(--accent);
+  color:#c5d1e0;padding:40px 20px 28px
 }
-footer p{color:#aab6c8;margin:0}
-.suivez-top{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
-footer .suivez-titre{margin:4px 0 18px;font-size:1.4rem;font-weight:600;color:#fff}
-.reseaux{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 0 22px}
+.footer-inner{max-width:1080px;margin:auto}
+.footer-grille{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:start}
+@media (max-width:720px){.footer-grille{grid-template-columns:1fr}}
+.footer-titre{margin:0 0 8px;font-size:1.35rem;font-weight:700;color:#fff}
+.footer-desc{margin:0;color:#a8b8cc;font-size:.9rem;max-width:52ch}
+.reseaux{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .reseaux a{
-  width:100%;max-width:320px;padding:14px 16px;border-radius:12px;
-  background:#c8323a;color:#fff;font-weight:600;font-size:.95rem;
-  text-align:center;text-decoration:none
+  padding:12px 14px;border-radius:10px;background:var(--accent);color:#fff;
+  font-weight:600;font-size:.92rem;text-align:center;text-decoration:none;min-height:44px;
+  display:grid;place-items:center
 }
-.reseaux a.blanc{background:#fff;color:#14213d}
-.reseaux a:hover{opacity:.9;text-decoration:none}
-footer .sources{font-size:.82rem;line-height:1.7}
-footer .sources a{color:#fff;font-weight:500;text-decoration:underline}
-footer .note{
-  width:100%;max-width:320px;margin:16px auto 0;padding-top:14px;
-  border-top:1px solid #2c3b5c;font-size:.8rem;line-height:1.5
+.reseaux a.blanc{background:#fff;color:var(--marine)}
+.reseaux a:hover{opacity:.92;text-decoration:none}
+.footer-bas{
+  margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
+  font-size:.83rem;color:#98abc0
 }
+.footer-bas a{color:#fff;text-decoration:underline;font-weight:500}
+
+/* Bouton WhatsApp flottant */
+.fab-whatsapp{
+  position:fixed;right:18px;bottom:18px;z-index:60;
+  background:#157a42;color:#fff;font-weight:700;font-size:.9rem;
+  padding:12px 18px;border-radius:999px;text-decoration:none;
+  box-shadow:0 8px 22px rgba(0,0,0,.24);min-height:46px;
+  display:inline-flex;align-items:center;gap:6px
+}
+.fab-whatsapp:hover{background:#116436;text-decoration:none}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1>Malkia emploi</h1>
-      <p class="sous-titre">Non affilié au gouvernement du Canada.</p>
-      <p class="maj" id="maj"></p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="marque" href="./">
+        <span class="marque-badge" aria-hidden="true">M</span>
+        <span class="marque-nom">Malkia emploi</span>
+      </a>
+      <button id="btn-menu" class="btn-menu" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+      <nav id="nav-liens" class="nav-liens" aria-label="Navigation principale">
+        <a href="#offres">Offres</a>
+        <a href="#employeurs" id="nav-eimt">Employeurs EIMT</a>
+        <a href="#ressources">Ressources</a>
+        <a href="#accompagnement">Accompagnement</a>
+        <a class="btn-contact" href="contact.html">Contact</a>
+      </nav>
     </div>
-    <a class="nav-contact" href="contact.html">Contact (CV &amp; lettre)</a>
   </header>
 
-  <nav class="onglets" aria-label="Sections">
-    <button id="tab-offres" class="onglet actif" type="button">Offres d’emploi</button>
-    <button id="tab-eimt" class="onglet" type="button">Employeurs EIMT</button>
-  </nav>
-
-  <section id="section-offres">
-    <div class="filtres">
-      <input id="recherche" type="search" placeholder="Rechercher un poste, ville, mot-clé...">
-      <select id="province" aria-label="Province">
-        <option value="">Toutes les provinces</option>
-      </select>
+  <section class="hero">
+    <div class="hero-carte">
+      <div class="badge-maj" id="maj">Mis à jour le 21 déc. 2026</div>
+      <h1>Trouvez un emploi au Canada, puis suivez les bonnes démarches</h1>
+      <div class="hero-recherche">
+        <input id="recherche" type="search" placeholder="Métier, ville, employeur ou mot-clé…">
+        <select id="province" aria-label="Province">
+          <option value="">Toutes les provinces</option>
+        </select>
+        <button id="btn-chercher" class="btn-chercher" type="button">Chercher</button>
+      </div>
+      <div class="hero-cta">
+        <a class="btn-primaire" href="#offres">Voir les offres</a>
+        <a class="btn-secondaire" href="#employeurs" id="cta-eimt">Employeurs EIMT</a>
+      </div>
     </div>
-    <p id="compteur" class="maj"></p>
-    <ul id="liste"></ul>
-    <button id="plus" type="button">Afficher plus d’offres</button>
   </section>
 
-  <section id="section-eimt" hidden>
-    <p id="eimt-compteur" class="maj"></p>
-    <ul id="eimt-liste"></ul>
-    <button id="eimt-plus" type="button">Afficher plus d’employeurs</button>
-  </section>
+  <main>
+    <section id="offres">
+      <div class="onglets" role="tablist" aria-label="Type de consultation">
+        <button id="tab-offres" class="onglet actif" type="button" role="tab" aria-selected="true">Offres d’emploi</button>
+        <button id="tab-eimt" class="onglet" type="button" role="tab" aria-selected="false">Employeurs EIMT</button>
+      </div>
+
+      <div id="panel-offres">
+        <p class="explication-onglet">Postes ouverts publiés récemment sur des portails publics au Canada.</p>
+        <p id="compteur" class="compteur"></p>
+        <ul id="liste" class="grille-offres"></ul>
+        <button id="plus" class="btn-plus" type="button">Afficher plus (20)</button>
+      </div>
+
+      <div id="panel-eimt" hidden>
+        <p class="explication-onglet">Entreprises ayant déjà obtenu une autorisation EIMT (ce ne sont pas nécessairement des postes ouverts aujourd’hui).</p>
+        <p id="eimt-compteur" class="compteur"></p>
+        <ul id="eimt-liste" class="grille-offres"></ul>
+        <button id="eimt-plus" class="btn-plus" type="button">Afficher plus (20)</button>
+      </div>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-etapes">
+      <h2 id="titre-etapes" class="bloc-titre">Comment ça marche</h2>
+      <div class="etapes">
+        <div class="etape">
+          <div class="etape-num">1</div>
+          <h3>Chercher</h3>
+          <p>Filtrez les offres récentes ou les employeurs EIMT par métier et province.</p>
+        </div>
+        <div class="etape">
+          <div class="etape-num">2</div>
+          <h3>Vérifier sur le site officiel</h3>
+          <p>Consultez l’annonce originale et les critères d’IRCC avant toute démarche.</p>
+        </div>
+        <div class="etape">
+          <div class="etape-num">3</div>
+          <h3>Postuler</h3>
+          <p>Envoyez une candidature adaptée au format canadien directement à l’employeur.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="accompagnement" class="bloc" aria-labelledby="titre-acc">
+      <h2 id="titre-acc" class="bloc-titre">Accompagnement (services Malkia emploi)</h2>
+      <p class="bloc-sous">Aide documentaire uniquement — nous ne donnons pas de conseils juridiques en immigration.</p>
+      <div class="grille-services">
+        <article class="carte-service">
+          <h3>Rédaction de CV canadien</h3>
+          <ul>
+            <li>Mise en page et structure adaptées aux normes canadiennes</li>
+            <li>Version prête à envoyer (PDF / modifiable)</li>
+            <li>Relecture et ajustements selon votre métier cible</li>
+          </ul>
+          <div class="service-meta">
+            <span>Délai : à confirmer</span>
+            <span>• Prix : sur devis</span>
+          </div>
+          <a class="btn-primaire" href="contact.html?service=cv">Demander ce service</a>
+        </article>
+
+        <article class="carte-service">
+          <h3>Aide à la préparation du dossier d’admission</h3>
+          <ul>
+            <li>Liste de contrôle des pièces demandées par l’établissement</li>
+            <li>Relecture de votre lettre de présentation / motivation</li>
+            <li>Orientation vers les portails officiels d’admission</li>
+          </ul>
+          <div class="service-meta">
+            <span>Délai : à confirmer</span>
+            <span>• Prix : sur devis</span>
+          </div>
+          <a class="btn-primaire" href="contact.html?service=admission">Demander ce service</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="ressources" class="bloc" aria-labelledby="titre-res">
+      <h2 id="titre-res" class="bloc-titre">Ressources officielles</h2>
+      <p class="bloc-sous">Liens directs vers les sites gouvernementaux et organismes reconnus.</p>
+      <div class="accordeon-liste">
+        <details class="acc">
+          <summary>Immigration francophone <span class="tag-officiel">Site officiel ↗</span></summary>
+          <div class="acc-contenu">
+            <p>Programmes et communautés francophones hors Québec destinés aux candidats d’expression française.</p>
+            <div class="acc-liens">
+              <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/services/immigrer-canada/pilotes-rurale-franco.html" target="_blank" rel="noopener">Portail IRCC ↗</a>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>Immigration dans les communautés rurales <span class="tag-officiel">Site officiel ↗</span></summary>
+          <div class="acc-contenu">
+            <p>Programme axé sur les communautés rurales participantes et leurs employeurs désignés :</p>
+            <p><strong>NO</strong> : Comté de Pictou · <strong>ON</strong> : North Bay, Sudbury, Timmins, Sault Ste. Marie, Thunder Bay · <strong>MB</strong> : Steinbach, Altona-Rhineland, Brandon · <strong>SK</strong> : Moose Jaw · <strong>AB</strong> : Claresholm · <strong>BC</strong> : West Kootenay, North Okanagan Shuswap, Peace Liard.</p>
+            <div class="acc-liens">
+              <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/services/immigrer-canada/pilotes-rurale-franco/immigration-rurale.html" target="_blank" rel="noopener">Voir le programme sur Canada.ca ↗</a>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>Études au Québec et au Canada (+ universités) <span class="tag-officiel">Site officiel ↗</span></summary>
+          <div class="acc-contenu">
+            <p>Consultez les conditions officielles pour étudier au Canada et explorez la liste des universités canadiennes.</p>
+            <div class="acc-liens">
+              <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/services/etudier-canada.html" target="_blank" rel="noopener">Étudier au Canada (IRCC) ↗</a>
+              <a href="https://univcan.ca/fr/a-propos/etablissements-membres/" target="_blank" rel="noopener">Universités Canada ↗</a>
+              <a href="https://www23.statcan.gc.ca/imdb/p3vd_f.pl?Function=getVD&TVD=1269102" target="_blank" rel="noopener">Liste Statistique Canada ↗</a>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary>Équivalence de diplômes (WES, CES, ICAS, IQAS, ICES) <span class="tag-officiel">Site officiel ↗</span></summary>
+          <div class="acc-contenu">
+            <p>Organismes généraux désignés par IRCC pour l’évaluation des diplômes d’études (EDE) :</p>
+            <div class="acc-liens">
+              <a href="https://www.canada.ca/fr/immigration-refugies-citoyennete/services/immigrer-canada/entree-express/documents/evaluation-diplomes.html" target="_blank" rel="noopener">Guide IRCC ↗</a>
+              <a href="https://www.wes.org/ca/fr/" target="_blank" rel="noopener">WES ↗</a>
+              <a href="https://learn.utoronto.ca/comparative-education-service" target="_blank" rel="noopener">CES ↗</a>
+              <a href="https://www.icascanada.ca/" target="_blank" rel="noopener">ICAS ↗</a>
+              <a href="https://www.alberta.ca/iqas-immigration" target="_blank" rel="noopener">IQAS ↗</a>
+              <a href="https://www.bcit.ca/ices/" target="_blank" rel="noopener">ICES ↗</a>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-faq">
+      <h2 id="titre-faq" class="bloc-titre">FAQ rapide</h2>
+      <div class="accordeon-liste">
+        <details class="acc">
+          <summary>Une offre garantit-elle un permis de travail ?</summary>
+          <div class="acc-contenu">Non. Une offre d’emploi ne garantit ni embauche ni permis de travail. Chaque demande dépend des critères officiels d’IRCC et du dossier du candidat.</div>
+        </details>
+        <details class="acc">
+          <summary>Quelle différence entre une offre et un employeur EIMT ?</summary>
+          <div class="acc-contenu">Une offre est un poste ouvert à pourvoir. Un employeur EIMT est une entreprise ayant déjà obtenu une autorisation fédérale pour recruter à l’étranger, sans garantie qu’un poste soit ouvert en ce moment.</div>
+        </details>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p class="suivez-top">Malkia emploi</p>
-    <p class="suivez-titre">Offres publiques au Canada</p>
-    <div class="reseaux">
-      <a class="blanc" href="contact.html">Contact</a>
-      <a href="https://www.tiktok.com/@queendarckk" target="_blank" rel="noopener">TikTok</a>
-      <a href="https://facebook.com/darc.kamizire" target="_blank" rel="noopener">Facebook</a>
+    <div class="footer-inner">
+      <div class="footer-grille">
+        <div>
+          <p class="footer-titre">Malkia emploi</p>
+          <p class="footer-desc">
+            Sources : Guichet-Emplois, Adzuna, Emploi et Développement social Canada. <span id="footer-maj">Mis à jour le 21 déc. 2026.</span>
+          </p>
+        </div>
+        <div class="reseaux">
+          <a class="blanc" href="contact.html">Contact</a>
+          <a href="https://www.tiktok.com/@queendarckk" target="_blank" rel="noopener">TikTok</a>
+          <a href="https://facebook.com/darc.kamizire" target="_blank" rel="noopener">Facebook</a>
+        </div>
+      </div>
+      <div class="footer-bas">
+        <span>Service indépendant, non affilié au gouvernement du Canada.</span>
+        <span>
+          <a href="contact.html">Confidentialité</a> · <a href="contact.html">Mentions légales</a>
+        </span>
+      </div>
     </div>
-    <p class="sources">Source : <a href="jobs.json" target="_blank" rel="noopener">jobs.json</a></p>
-    <p class="note">Site indépendant — non affilié au gouvernement du Canada.</p>
   </footer>
-</main>
+
+  <!-- Remplace contact.html par https://wa.me/1819XXXXXXX dès que tu veux activer WhatsApp -->
+  <a class="fab-whatsapp" href="contact.html" aria-label="Nous contacter sur WhatsApp">WhatsApp</a>
 
 <script>
+const BTN_MENU = document.getElementById("btn-menu");
+const NAV_LIENS = document.getElementById("nav-liens");
+BTN_MENU?.addEventListener("click", () => {
+  const ouvert = NAV_LIENS.classList.toggle("ouvert");
+  BTN_MENU.setAttribute("aria-expanded", ouvert ? "true" : "false");
+});
+
 const MAJ_EL = document.getElementById("maj");
+const FOOTER_MAJ = document.getElementById("footer-maj");
 const COMPTEUR_EL = document.getElementById("compteur");
 const LISTE_EL = document.getElementById("liste");
 const PLUS_BTN = document.getElementById("plus");
 const RECHERCHE_EL = document.getElementById("recherche");
 const PROVINCE_EL = document.getElementById("province");
+const BTN_CHERCHER = document.getElementById("btn-chercher");
 
 const TAB_OFFRES = document.getElementById("tab-offres");
 const TAB_EIMT = document.getElementById("tab-eimt");
-const SECTION_OFFRES = document.getElementById("section-offres");
-const SECTION_EIMT = document.getElementById("section-eimt");
+const PANEL_OFFRES = document.getElementById("panel-offres");
+const PANEL_EIMT = document.getElementById("panel-eimt");
 const EIMT_LISTE_EL = document.getElementById("eimt-liste");
 const EIMT_COMPTEUR_EL = document.getElementById("eimt-compteur");
 const EIMT_PLUS_BTN = document.getElementById("eimt-plus");
@@ -171,13 +509,13 @@ const EIMT_PLUS_BTN = document.getElementById("eimt-plus");
 let toutesLesOffres = [];
 let offresFiltrees = [];
 let affichees = 0;
+let offresEimt = [];
+let eimtFiltrees = [];
+let afficheesEimt = 0;
 const PAR_PAGE = 20;
 
-let offresEimt = [];
-let afficheesEimt = 0;
-
-function escapeHtml(val) {
-  return String(val ?? "")
+function escapeHtml(v) {
+  return String(v ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -191,7 +529,6 @@ function extraireOffres(data) {
 }
 
 function remplirProvinces(offres) {
-  if (!PROVINCE_EL) return;
   const provinces = [...new Set(offres.map(j => j.province).filter(Boolean))].sort();
   PROVINCE_EL.innerHTML = '<option value="">Toutes les provinces</option>';
   for (const prov of provinces) {
@@ -203,151 +540,125 @@ function remplirProvinces(offres) {
 }
 
 function appliquerFiltres() {
-  const q = (RECHERCHE_EL?.value || "").trim().toLowerCase();
-  const prov = PROVINCE_EL?.value || "";
+  const q = (RECHERCHE_EL.value || "").trim().toLowerCase();
+  const prov = PROVINCE_EL.value || "";
 
-  offresFiltrees = toutesLesOffres.filter(job => {
-    const matchProv = !prov || job.province === prov;
-    if (!matchProv) return false;
+  const filtre = (job) => {
+    if (prov && job.province !== prov) return false;
     if (!q) return true;
     const texte = [
       job.title, job.employer, job.city, job.province,
       job.domain, job.keyword, job.source
     ].filter(Boolean).join(" ").toLowerCase();
     return texte.includes(q);
-  });
+  };
 
-  if (COMPTEUR_EL) {
-    COMPTEUR_EL.textContent = `${offresFiltrees.length} offre(s) trouvée(s)`;
-  }
+  offresFiltrees = toutesLesOffres.filter(filtre);
+  eimtFiltrees = offresEimt.filter(filtre);
+
+  COMPTEUR_EL.textContent = `${offresFiltrees.length} offre(s) trouvée(s)`;
+  EIMT_COMPTEUR_EL.textContent = `${eimtFiltrees.length} employeur(s) / offre(s) EIMT`;
+
   rendreOffres(true);
+  rendreEimt(true);
 }
 
 function rendreOffres(reset = false) {
-  if (!LISTE_EL) return;
-  if (reset) {
-    LISTE_EL.innerHTML = "";
-    affichees = 0;
-  }
-
+  if (reset) { LISTE_EL.innerHTML = ""; affichees = 0; }
   const tranche = offresFiltrees.slice(affichees, affichees + PAR_PAGE);
   for (const job of tranche) {
     const li = document.createElement("li");
-    const titre = escapeHtml(job.title || "Poste sans titre");
-    const ville = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
-    const date = job.date ? " • " + escapeHtml(job.date) : "";
-    const lien = job.url
-      ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre</a>`
-      : "";
-
+    const employeur = job.employer && job.employer !== "NA" ? escapeHtml(job.employer) : "";
+    const lieu = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
+    const meta = [employeur, lieu || "Canada", job.date ? escapeHtml(job.date) : ""].filter(Boolean).join(" • ");
     li.innerHTML = `
-      <h2>${titre}</h2>
-      <p class="meta">${ville || "Canada"}${date}</p>
-      <div class="badges">
-        ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
-        ${job.keyword ? `<span class="badge">${escapeHtml(job.keyword)}</span>` : ""}
-        ${job.source ? `<span class="badge">${escapeHtml(job.source)}</span>` : ""}
+      <div>
+        <h3>${escapeHtml(job.title || "Poste sans titre")}</h3>
+        <p class="meta">${meta}</p>
+        <div class="badges">
+          ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
+          ${job.keyword ? `<span class="badge">${escapeHtml(job.keyword)}</span>` : ""}
+        </div>
       </div>
-      <div class="carte-actions">${lien}</div>
+      <div class="carte-actions">
+        ${job.url ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre →</a>` : ""}
+      </div>
     `;
     LISTE_EL.appendChild(li);
   }
-
   affichees += tranche.length;
-  if (PLUS_BTN) {
-    PLUS_BTN.style.display = affichees < offresFiltrees.length ? "block" : "none";
-  }
+  PLUS_BTN.style.display = affichees < offresFiltrees.length ? "block" : "none";
 }
 
 function rendreEimt(reset = false) {
-  if (!EIMT_LISTE_EL) return;
-  if (reset) {
-    EIMT_LISTE_EL.innerHTML = "";
-    afficheesEimt = 0;
-  }
-
-  const tranche = offresEimt.slice(afficheesEimt, afficheesEimt + PAR_PAGE);
+  if (reset) { EIMT_LISTE_EL.innerHTML = ""; afficheesEimt = 0; }
+  const tranche = eimtFiltrees.slice(afficheesEimt, afficheesEimt + PAR_PAGE);
   for (const job of tranche) {
     const li = document.createElement("li");
-    const titre = escapeHtml(job.title || "Poste EIMT");
     const employeur = escapeHtml(job.employer && job.employer !== "NA" ? job.employer : "Employeur non précisé");
-    const ville = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
-    const lien = job.url
-      ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre</a>`
-      : "";
-
+    const lieu = escapeHtml([job.city, job.province].filter(Boolean).join(", "));
     li.innerHTML = `
-      <h2>${titre}</h2>
-      <p class="meta">${employeur} — ${ville || "Canada"}</p>
-      <div class="badges">
-        <span class="badge">EIMT</span>
-        ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
+      <div>
+        <h3>${escapeHtml(job.title || "Employeur EIMT")}</h3>
+        <p class="meta">${employeur} — ${lieu || "Canada"}</p>
+        <div class="badges">
+          <span class="badge eimt">EIMT</span>
+          ${job.salary ? `<span class="badge salaire">${escapeHtml(job.salary)}</span>` : ""}
+        </div>
       </div>
-      <div class="carte-actions">${lien}</div>
+      <div class="carte-actions">
+        ${job.url ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener">Voir l’offre →</a>` : ""}
+      </div>
     `;
     EIMT_LISTE_EL.appendChild(li);
   }
-
   afficheesEimt += tranche.length;
-  if (EIMT_PLUS_BTN) {
-    EIMT_PLUS_BTN.style.display = afficheesEimt < offresEimt.length ? "block" : "none";
-  }
+  EIMT_PLUS_BTN.style.display = afficheesEimt < eimtFiltrees.length ? "block" : "none";
 }
 
-function activerOnglet(onglet) {
-  const estEimt = onglet === "eimt";
-  TAB_OFFRES?.classList.toggle("actif", !estEimt);
-  TAB_EIMT?.classList.toggle("actif", estEimt);
-  if (SECTION_OFFRES) SECTION_OFFRES.hidden = estEimt;
-  if (SECTION_EIMT) SECTION_EIMT.hidden = !estEimt;
-  if (estEimt && offresEimt.length && !afficheesEimt) {
-    rendreEimt(true);
-  }
+function activerOnglet(nom) {
+  const estEimt = nom === "eimt";
+  TAB_OFFRES.classList.toggle("actif", !estEimt);
+  TAB_EIMT.classList.toggle("actif", estEimt);
+  TAB_OFFRES.setAttribute("aria-selected", !estEimt);
+  TAB_EIMT.setAttribute("aria-selected", estEimt);
+  PANEL_OFFRES.hidden = estEimt;
+  PANEL_EIMT.hidden = !estEimt;
 }
+
+document.getElementById("nav-eimt")?.addEventListener("click", () => activerOnglet("eimt"));
+document.getElementById("cta-eimt")?.addEventListener("click", () => activerOnglet("eimt"));
+TAB_OFFRES.addEventListener("click", () => { activerOnglet("offres"); history.replaceState(null, "", "#offres"); });
+TAB_EIMT.addEventListener("click", () => { activerOnglet("eimt"); history.replaceState(null, "", "#employeurs"); });
+PLUS_BTN.addEventListener("click", () => rendreOffres(false));
+EIMT_PLUS_BTN.addEventListener("click", () => rendreEimt(false));
+RECHERCHE_EL.addEventListener("input", appliquerFiltres);
+PROVINCE_EL.addEventListener("change", appliquerFiltres);
+BTN_CHERCHER.addEventListener("click", () => {
+  appliquerFiltres();
+  document.getElementById("offres").scrollIntoView({ behavior: "smooth" });
+});
 
 async function chargerOffres() {
   try {
     const res = await fetch("./jobs.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-
-    if (MAJ_EL && data && data.updated) {
-      MAJ_EL.textContent = `Mise à jour : ${data.updated}`;
+    if (data && data.updated) {
+      MAJ_EL.textContent = `Mis à jour le ${data.updated}`;
+      FOOTER_MAJ.textContent = `Mis à jour le ${data.updated}.`;
     }
-
     toutesLesOffres = extraireOffres(data);
     offresEimt = toutesLesOffres.filter(j => Boolean(j.eimt_employer));
-
-    if (EIMT_COMPTEUR_EL) {
-      EIMT_COMPTEUR_EL.textContent = `${offresEimt.length} offre(s) EIMT détectée(s)`;
-    }
-
-    if (!toutesLesOffres.length) {
-      if (LISTE_EL) LISTE_EL.innerHTML = "<li>Aucune offre trouvée dans jobs.json.</li>";
-      return;
-    }
-
     remplirProvinces(toutesLesOffres);
     appliquerFiltres();
+    if (location.hash === "#employeurs") activerOnglet("eimt");
   } catch (err) {
-    if (LISTE_EL) {
-      LISTE_EL.innerHTML = `<li>Erreur de chargement : ${escapeHtml(err.message)}</li>`;
-    }
+    LISTE_EL.innerHTML = `<li>Erreur de chargement : ${escapeHtml(err.message)}</li>`;
   }
 }
 
-TAB_OFFRES?.addEventListener("click", () => activerOnglet("offres"));
-TAB_EIMT?.addEventListener("click", () => activerOnglet("eimt"));
-PLUS_BTN?.addEventListener("click", () => rendreOffres(false));
-EIMT_PLUS_BTN?.addEventListener("click", () => rendreEimt(false));
-RECHERCHE_EL?.addEventListener("input", appliquerFiltres);
-PROVINCE_EL?.addEventListener("change", appliquerFiltres);
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", chargerOffres);
-} else {
-  chargerOffres();
-}
+chargerOffres();
 </script>
 </body>
 </html>
