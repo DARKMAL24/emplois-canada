@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://malkia-emploi.github.io/sitemap.xml
